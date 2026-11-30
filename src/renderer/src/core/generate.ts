@@ -6,6 +6,7 @@ import { cellKey, getGrid, parseCell } from './grid'
 import { generateCave, generateDungeon } from './generators'
 import { makeRng } from './textures'
 import { ELEMENT_BY_ID } from '../elements/registry'
+import { t, tk } from '../i18n'
 
 export type GeneratorKind = 'dungeon' | 'cave' | 'travel'
 
@@ -106,7 +107,7 @@ function dungeon(o: GeneratorOptions): GeneratedContent {
       put(items, 'piastra', c + 0.5, r + 0.5)
     }
   }
-  return { name: 'Dungeon casuale', cols, rows, gridType: 'square', floors, walls, items }
+  return { name: tk('Dungeon casuale'), cols, rows, gridType: 'square', floors, walls, items }
 }
 
 // ---------------------------------------------------------------- caverna
@@ -139,7 +140,7 @@ function cave(o: GeneratorOptions): GeneratedContent {
       if (floors[cellKey(c, r)] !== 'acqua') put(items, 'piastra', c + 0.5, r + 0.5)
     }
   }
-  return { name: 'Caverna casuale', cols, rows, gridType: 'square', floors, walls: {}, items }
+  return { name: tk('Caverna casuale'), cols, rows, gridType: 'square', floors, walls: {}, items }
 }
 
 // ---------------------------------------------------------------- mappa di viaggio
@@ -229,8 +230,8 @@ function travel(o: GeneratorOptions): GeneratedContent {
     put(items, 'v_caverna', x, y + 0.05, { w: 0.8, h: 0.8 })
   }
   // etichetta della scala (modificabile)
-  items.push(newItem({ kind: 'text', layer: 'objects', x: 3.2, y: grid.height - 0.5, w: 5.2, h: 0.55, text: '1 esagono = 6 miglia (circa 10 km)', fontSize: 0.3, bold: true }))
-  return { name: 'Mappa di viaggio', cols, rows, gridType: 'hex', floors, walls: {}, items }
+  items.push(newItem({ kind: 'text', layer: 'objects', x: 3.2, y: grid.height - 0.5, w: 5.2, h: 0.55, text: t('1 esagono = 6 miglia (circa 10 km)'), fontSize: 0.3, bold: true }))
+  return { name: tk('Mappa di viaggio'), cols, rows, gridType: 'hex', floors, walls: {}, items }
 }
 
 export function generateMap(o: GeneratorOptions): GeneratedContent {

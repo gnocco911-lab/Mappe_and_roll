@@ -166,7 +166,7 @@ export const FURNITURE: ElementDef[] = [
     }
   },
   {
-    id: 'libreria', name: 'Libreria', category: 'Arredi', tags: ['libri', 'scaffale', 'mobili'], w: 2, h: 0.5, colorable: true, color: COL.woodD,
+    id: 'libreria', name: 'Scaffale con libri', category: 'Arredi', tags: ['libri', 'scaffale', 'mobili'], w: 2, h: 0.5, colorable: true, color: COL.woodD,
     draw(g, o) {
       dropShadow(g, () => rr(g, 3, 4, o.w - 6, o.h - 8, 3), 2, 3)
       rr(g, 3, 4, o.w - 6, o.h - 8, 3)

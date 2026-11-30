@@ -1,12 +1,12 @@
 # Mappe and Roll
 
-[**⬇️ Scarica per Windows e Mac**](https://github.com/gnocco911-lab/Mappe_and_roll/releases/latest) · [**♥ Dona con PayPal**](https://www.paypal.me/fiume1991) (l'app è gratuita; la donazione è libera)
+[**⬇️ Scarica per Windows e Mac**](https://github.com/gnocco911-lab/Mappe_and_roll/releases/latest) · [**♥ Dona con PayPal**](https://www.paypal.me/fiume1991) (l'app è gratuita; la donazione è libera) · [English](README.en.md)
 
 Programma gratuito per **disegnare mappe di battaglia per giochi di ruolo fantasy** (compatibile con la 5ª edizione) e **stamparle in scala reale**, per usarle al tavolo con le miniature.
 
 - **1 casella = 1,5 m (5 ft) = 2,54 cm in stampa**, la scala giusta per miniature da 25–28 mm.
 - Funziona **completamente offline**: nessun account, nessun abbonamento, nessuna connessione a internet (l'app blocca anche per sicurezza qualsiasi richiesta di rete).
-- Interfaccia **in italiano**, per **Windows** e **macOS**.
+- Interfaccia **in italiano e in inglese** (si cambia dalla barra in alto o da *Aiuto → Lingua*), per **Windows** e **macOS**.
 - Tutte le texture e tutti gli elementi integrati sono **disegnati dal programma stesso**: nessun problema di licenza, puoi stampare e condividere le tue mappe liberamente.
 
 ---

@@ -4,6 +4,7 @@ import { newDoc, newItem } from './defaults'
 import { cellKey } from './grid'
 import { makeRng } from './textures'
 import { ELEMENT_BY_ID } from '../elements/registry'
+import { t, tk } from '../i18n'
 import { DEFAULT_GENERATOR, generateMap } from './generate'
 
 export interface TemplateInfo {
@@ -45,7 +46,7 @@ function chairsAround(doc: MapDoc, x: number, y: number, d = 1.15, n = 4) {
 // ---------------------------------------------------------------- modelli
 
 function emptyRoom(): MapDoc {
-  const d = newDoc({ name: 'Stanza vuota' })
+  const d = newDoc({ name: t('Stanza vuota') })
   fill(d, 8, 5, 21, 14, 'pietra')
   wallRect(d, 8, 5, 21, 14)
   d.walls[hEdge(14, 15)] = 'door'
@@ -57,16 +58,16 @@ function emptyRoom(): MapDoc {
 
 function cave(): MapDoc {
   const g = generateMap({ ...DEFAULT_GENERATOR, kind: 'cave', cols: 30, rows: 20, seed: 20241, decorate: false })
-  return newDoc({ ...g, name: 'Caverna' })
+  return newDoc({ ...g, name: t('Caverna') })
 }
 
 function travelMap(): MapDoc {
   const g = generateMap({ ...DEFAULT_GENERATOR, kind: 'travel', cols: 24, rows: 16, seed: 77 })
-  return newDoc({ ...g })
+  return newDoc({ ...g, name: t(g.name) })
 }
 
 function tavern(): MapDoc {
-  const d = newDoc({ name: 'Taverna' })
+  const d = newDoc({ name: t('Taverna') })
   fill(d, 0, 0, d.cols - 1, d.rows - 1, 'erba')
   fill(d, 4, 3, 25, 16, 'legno')
   wallRect(d, 4, 3, 25, 16)
@@ -114,14 +115,14 @@ function tavern(): MapDoc {
   put(d, 'cespuglio', 27.5, 3.5)
   put(d, 'cespuglio', 2.5, 17.5)
   // nota del Master (non stampata nella versione giocatori)
-  const note = newItem({ kind: 'text', layer: 'master', x: 8, y: 1.5, w: 5.6, h: 0.6, text: 'Cantina: botola nascosta sotto il tappeto', fontSize: 0.3 })
+  const note = newItem({ kind: 'text', layer: 'master', x: 8, y: 1.5, w: 5.6, h: 0.6, text: t('Cantina: botola nascosta sotto il tappeto'), fontSize: 0.3 })
   d.items.push(note)
   put(d, 'botola', 17.5, 11.5, { layer: 'master' })
   return d
 }
 
 function forest(): MapDoc {
-  const d = newDoc({ name: 'Foresta' })
+  const d = newDoc({ name: t('Foresta') })
   const rnd = makeRng(4242)
   fill(d, 0, 0, d.cols - 1, d.rows - 1, 'erba')
   // un ruscello sinuoso da est a ovest
@@ -154,7 +155,7 @@ function forest(): MapDoc {
 }
 
 function road(): MapDoc {
-  const d = newDoc({ name: 'Strada' })
+  const d = newDoc({ name: t('Strada') })
   const rnd = makeRng(777)
   fill(d, 0, 0, d.cols - 1, d.rows - 1, 'erba')
   const roadCells = new Set<string>()
@@ -186,11 +187,11 @@ function road(): MapDoc {
 }
 
 export const TEMPLATES: TemplateInfo[] = [
-  { id: 'vuota', name: 'Mappa vuota', description: 'Nessun contenuto: parti da zero con la dimensione che preferisci.', build: () => newDoc({ name: 'Nuova mappa' }) },
-  { id: 'stanza', name: 'Stanza vuota', description: 'Una stanza di pietra 14×10 con una porta e un passaggio.', build: emptyRoom },
-  { id: 'caverna', name: 'Caverna', description: 'Grotta irregolare con laghetto, rocce e funghi.', build: cave },
-  { id: 'taverna', name: 'Taverna', description: 'Locanda con sala, cucina, tavoli, bancone e camino.', build: tavern },
-  { id: 'foresta', name: 'Foresta', description: 'Bosco con radura, falò e ruscello con ponte.', build: forest },
-  { id: 'strada', name: 'Strada', description: 'Strada di campagna con incrocio e luogo d\'imboscata.', build: road },
-  { id: 'viaggio', name: 'Mappa di viaggio', description: 'Mappa esagonale per i viaggi, con terreni e insediamenti.', build: travelMap }
+  { id: 'vuota', name: tk('Mappa vuota'), description: tk('Nessun contenuto: parti da zero con la dimensione che preferisci.'), build: () => newDoc({ name: t('Nuova mappa') }) },
+  { id: 'stanza', name: tk('Stanza vuota'), description: tk('Una stanza di pietra 14×10 con una porta e un passaggio.'), build: emptyRoom },
+  { id: 'caverna', name: tk('Caverna'), description: tk('Grotta irregolare con laghetto, rocce e funghi.'), build: cave },
+  { id: 'taverna', name: tk('Taverna'), description: tk('Locanda con sala, cucina, tavoli, bancone e camino.'), build: tavern },
+  { id: 'foresta', name: tk('Foresta'), description: tk('Bosco con radura, falò e ruscello con ponte.'), build: forest },
+  { id: 'strada', name: tk('Strada'), description: tk('Strada di campagna con incrocio e luogo d\'imboscata.'), build: road },
+  { id: 'viaggio', name: tk('Mappa di viaggio'), description: tk('Mappa esagonale per i viaggi, con terreni e insediamenti.'), build: travelMap }
 ]

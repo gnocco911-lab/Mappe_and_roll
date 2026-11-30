@@ -2,6 +2,7 @@
 // e conserva il risultato come canvas pronto da disegnare.
 import type { CustomAsset } from '../types'
 import { useDoc } from '../store/docStore'
+import { t } from '../i18n'
 
 interface Entry {
   key: string
@@ -18,7 +19,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('Immagine non leggibile'))
+    img.onerror = () => reject(new Error(t('Immagine non leggibile')))
     img.src = url
   })
 }

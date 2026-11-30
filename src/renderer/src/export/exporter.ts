@@ -5,6 +5,7 @@ import { getGrid } from '../core/grid'
 import { MapRenderer } from './MapRenderer'
 import { PAPERS, planTiles, type Orientation, type PaperId } from './layout'
 import { composeCover, composeFitPage, composeSheet, type PageMeta } from './pages'
+import { t, tk } from '../i18n'
 
 export type ExportKind = 'pdfTiled' | 'pdfFit' | 'pngFit' | 'pngHigh'
 
@@ -38,15 +39,16 @@ export const DEFAULT_SETTINGS: ExportSettings = {
   versions: ['master', 'players']
 }
 
-export const VERSION_LABEL: Record<ViewMode, string> = { master: 'Master', players: 'Giocatori' }
-export const VERSION_SUFFIX: Record<ViewMode, string> = { master: '_master', players: '_giocatori' }
+export const VERSION_LABEL: Record<ViewMode, string> = { master: tk('Master'), players: tk('Giocatori') }
+export const VERSION_SUFFIX: Record<ViewMode, string> = { master: tk('_master'), players: tk('_giocatori') }
+const vl = (v: ViewMode) => t(VERSION_LABEL[v])
 
 export type Progress = (fraction: number, text: string) => void
 
 export function toBytes(c: HTMLCanvasElement, type: 'image/jpeg' | 'image/png', quality = 0.9): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     c.toBlob(async (b) => {
-      if (!b) return reject(new Error('Impossibile codificare l\'immagine (memoria insufficiente?)'))
+      if (!b) return reject(new Error(t('Impossibile codificare l\'immagine (memoria insufficiente?)')))
       resolve(new Uint8Array(await b.arrayBuffer()))
     }, type, quality)
   })
@@ -103,7 +105,7 @@ export function describePlan(doc: MapDoc, s: ExportSettings) {
   return { plan, grid: g }
 }
 
-const metaFor = (doc: MapDoc, v: ViewMode, total = 1): PageMeta => ({ title: doc.name, versionLabel: `Versione ${VERSION_LABEL[v]}`, total })
+const metaFor = (doc: MapDoc, v: ViewMode, total = 1): PageMeta => ({ title: doc.name, versionLabel: t('Versione {v}', { v: vl(v) }), total })
 
 export async function exportVersion(
   doc: MapDoc, assets: Record<string, CustomAsset>, version: ViewMode, s: ExportSettings, progress?: Progress
@@ -114,7 +116,7 @@ export async function exportVersion(
     if (s.kind === 'pdfTiled') {
       const plan = planTiles(g.width, g.height, s)
       const pdf = await PDFDocument.create()
-      pdf.setTitle(`${doc.name} — ${VERSION_LABEL[version]}`)
+      pdf.setTitle(`${doc.name} — ${vl(version)}`)
       pdf.setCreator('Mappe and Roll')
       const meta = metaFor(doc, version, plan.sheets.length)
       const addPage = async (canvas: HTMLCanvasElement) => {
@@ -124,22 +126,22 @@ export async function exportVersion(
         canvas.width = canvas.height = 0
       }
       if (s.assemblyPage && plan.sheets.length > 1) {
-        progress?.(0, `${VERSION_LABEL[version]}: schema di montaggio…`)
+        progress?.(0, `${vl(version)}: ${t('schema di montaggio…')}`)
         await addPage(await composeCover(plan, renderer, 150, { ...meta, cols: plan.cols, rows: plan.rows, paperName: PAPERS[s.paper].name }))
       }
       for (const sheet of plan.sheets) {
-        progress?.(sheet.n / (plan.sheets.length + 1), `${VERSION_LABEL[version]}: foglio ${sheet.n} di ${plan.sheets.length}…`)
+        progress?.(sheet.n / (plan.sheets.length + 1), `${vl(version)}: ${t('foglio {n} di {tot}…', { n: sheet.n, tot: plan.sheets.length })}`)
         await addPage(await composeSheet(plan, sheet, renderer, s.dpi, s, meta))
       }
       return { version, bytes: await pdf.save() }
     }
 
     if (s.kind === 'pdfFit' || s.kind === 'pngFit') {
-      progress?.(0.2, `${VERSION_LABEL[version]}: disegno della pagina…`)
+      progress?.(0.2, `${vl(version)}: ${t('disegno della pagina…')}`)
       const page = await composeFitPage(renderer, g.width, g.height, { paper: s.paper, orientation: s.orientation, marginMm: s.marginMm, dpi: s.kind === 'pngFit' ? 300 : s.dpi }, metaFor(doc, version))
       if (s.kind === 'pngFit') return { version, bytes: setPngDpi(await toBytes(page.canvas, 'image/png'), 300) }
       const pdf = await PDFDocument.create()
-      pdf.setTitle(`${doc.name} — ${VERSION_LABEL[version]}`)
+      pdf.setTitle(`${doc.name} — ${vl(version)}`)
       const jpg = await pdf.embedJpg(await toBytes(page.canvas, 'image/jpeg', 0.92))
       const p = pdf.addPage([page.pageW, page.pageH])
       p.drawImage(jpg, { x: 0, y: 0, width: page.pageW, height: page.pageH })
@@ -154,10 +156,10 @@ export async function exportVersion(
     const allowed = Math.floor(Math.min(maxSide / Math.max(g.width, g.height), Math.sqrt(maxPixels / (g.width * g.height))))
     if (allowed < 300) {
       dpi = Math.max(72, allowed)
-      note = `La mappa è molto grande: risoluzione ridotta a ${dpi} DPI per non esaurire la memoria.`
+      note = t('La mappa è molto grande: risoluzione ridotta a {dpi} DPI per non esaurire la memoria.', { dpi })
     }
-    const canvas = await renderer.renderRegion(0, 0, g.width, g.height, dpi, (f) => progress?.(f, `${VERSION_LABEL[version]}: disegno…`))
-    progress?.(0.95, `${VERSION_LABEL[version]}: codifica PNG…`)
+    const canvas = await renderer.renderRegion(0, 0, g.width, g.height, dpi, (f) => progress?.(f, `${vl(version)}: ${t('disegno…')}`))
+    progress?.(0.95, `${vl(version)}: ${t('codifica PNG…')}`)
     const bytes = setPngDpi(await toBytes(canvas, 'image/png'), dpi)
     canvas.width = canvas.height = 0
     return { version, bytes, note }
@@ -192,18 +194,18 @@ export async function buildPreview(
       const plan = planTiles(g.width, g.height, s)
       const meta = metaFor(doc, version, plan.sheets.length)
       if (s.assemblyPage && plan.sheets.length > 1) {
-        shot(await composeCover(plan, renderer, dpi * 1.4, { ...meta, cols: plan.cols, rows: plan.rows, paperName: PAPERS[s.paper].name }), 'Schema di montaggio')
+        shot(await composeCover(plan, renderer, dpi * 1.4, { ...meta, cols: plan.cols, rows: plan.rows, paperName: PAPERS[s.paper].name }), t('Schema di montaggio'))
       }
       for (const sheet of plan.sheets) {
-        progress?.(sheet.n / plan.sheets.length, `Foglio ${sheet.n} di ${plan.sheets.length}…`)
-        shot(await composeSheet(plan, sheet, renderer, dpi, s, meta), `Foglio ${sheet.n} (${sheet.label})`)
+        progress?.(sheet.n / plan.sheets.length, t('Foglio {n} di {tot}…', { n: sheet.n, tot: plan.sheets.length }))
+        shot(await composeSheet(plan, sheet, renderer, dpi, s, meta), t('Foglio {n} ({label})', { n: sheet.n, label: sheet.label }))
       }
     } else if (s.kind === 'pdfFit' || s.kind === 'pngFit') {
       const page = await composeFitPage(renderer, g.width, g.height, { paper: s.paper, orientation: s.orientation, marginMm: s.marginMm, dpi: 80 }, metaFor(doc, version))
-      shot(page.canvas, 'Pagina singola')
+      shot(page.canvas, t('Pagina singola'))
     } else {
       const c = await renderer.renderRegion(0, 0, g.width, g.height, Math.min(60, 1800 / Math.max(g.width, g.height)))
-      shot(c, `Immagine ${Math.round(g.width * 300)} × ${Math.round(g.height * 300)} px (300 DPI)`)
+      shot(c, t('Immagine {w} × {h} px (300 DPI)', { w: Math.round(g.width * 300), h: Math.round(g.height * 300) }))
     }
   } finally {
     renderer.dispose()

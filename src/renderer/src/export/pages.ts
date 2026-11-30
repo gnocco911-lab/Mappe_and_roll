@@ -3,6 +3,7 @@
 // l'anteprima e per il PDF, quindi l'anteprima è fedele al risultato.
 import type { MapRenderer } from './MapRenderer'
 import { planFit, type Sheet, type TilePlan } from './layout'
+import { fmtDistance, fmtNum, fmtPrint, getLang, t } from '../i18n'
 
 export interface PageMeta {
   title: string
@@ -88,7 +89,7 @@ export async function composeSheet(
     const fy = plan.pageH - m / 2 + 1
     const n = sheet.neighbors
     const nb = [n.up ? `▲ ${n.up}` : '', n.left ? `◀ ${n.left}` : '', n.right ? `${n.right} ▶` : '', n.down ? `${n.down} ▼` : ''].filter(Boolean).join('   ')
-    g.fillText(`Foglio ${sheet.n} di ${meta.total} · ${sheet.label}`, x0, fy)
+    g.fillText(t('Foglio {n} di {tot} · {label}', { n: sheet.n, tot: meta.total, label: sheet.label }), x0, fy)
     g.font = `7px ${FONT}`
     g.fillStyle = '#555'
     g.textAlign = 'center'
@@ -111,7 +112,7 @@ export async function composeCover(plan: TilePlan, renderer: MapRenderer, dpi: n
   g.fillText(meta.title, m, m)
   g.font = `12px ${FONT}`
   g.fillStyle = '#555'
-  g.fillText(`${meta.versionLabel} · Schema di montaggio`, m, m + 26)
+  g.fillText(`${meta.versionLabel} · ${t('Schema di montaggio')}`, m, m + 26)
 
   // quadrato di controllo scala: 1 casella = 2,54 cm = 72 pt
   const qx = W - m - 72
@@ -121,25 +122,25 @@ export async function composeCover(plan: TilePlan, renderer: MapRenderer, dpi: n
   g.fillStyle = '#333'
   g.font = `8px ${FONT}`
   g.textAlign = 'center'
-  g.fillText('2,54 cm = 1 casella', qx + 36, m + 76)
-  g.fillText('(controllo scala)', qx + 36, m + 86)
+  g.fillText(t('2,54 cm = 1 casella'), qx + 36, m + 76)
+  g.fillText(t('(controllo scala)'), qx + 36, m + 86)
 
   g.textAlign = 'left'
   g.fillStyle = '#222'
   g.font = `10.5px ${FONT}`
-  const mapCm = [(plan.mapW / 72) * 2.54, (plan.mapH / 72) * 2.54]
-  const fmt = (v: number) => v.toFixed(1).replace('.', ',')
+  const cw = plan.mapW / 72
+  const ch = plan.mapH / 72
   const info = [
-    `Mappa: ${plan.mapW / 72} × ${plan.mapH / 72} caselle  =  ${fmt(mapCm[0])} × ${fmt(mapCm[1])} cm  =  ${fmt((plan.mapW / 72) * 1.5)} × ${fmt((plan.mapH / 72) * 1.5)} m`,
-    `${meta.total} fogli ${meta.paperName.split(' ')[0]} (${meta.cols} × ${meta.rows}), ${plan.portrait ? 'verticali' : 'orizzontali'}`,
-    'Stampa al 100% (“dimensione reale”), senza “adatta alla pagina”. Verifica che il quadrato qui accanto misuri 2,54 cm.',
-    'Taglia lungo i segni agli angoli di ogni foglio: i margini bianchi e, a sinistra e in alto, la striscia di sovrapposizione (linea rossa tratteggiata).',
-    'Accosta i fogli come nello schema e incollali dietro con il nastro adesivo.'
+    t('Mappa: {cols} × {rows} caselle  =  {pw} × {ph}  =  {dw} × {dh}', { cols: fmtNum(cw), rows: fmtNum(ch), pw: fmtPrint(cw), ph: fmtPrint(ch), dw: fmtDistance(cw), dh: fmtDistance(ch) }),
+    t('{n} fogli {paper} ({cols} × {rows}), {orient}', { n: meta.total, paper: meta.paperName.split(' ')[0], cols: meta.cols, rows: meta.rows, orient: plan.portrait ? t('verticali') : t('orizzontali') }),
+    t('Stampa al 100% (“dimensione reale”), senza “adatta alla pagina”. Verifica che il quadrato qui accanto misuri 2,54 cm.'),
+    t('Taglia lungo i segni agli angoli di ogni foglio: i margini bianchi e, a sinistra e in alto, la striscia di sovrapposizione (linea rossa tratteggiata).'),
+    t('Accosta i fogli come nello schema e incollali dietro con il nastro adesivo.')
   ]
   let y = m + 52
   const maxW = qx - m - 14
-  for (const t of info) {
-    for (const l of wrap(g, t, maxW)) { g.fillText(l, m, y); y += 14 }
+  for (const line of info) {
+    for (const l of wrap(g, line, maxW)) { g.fillText(l, m, y); y += 14 }
     y += 3
   }
 
@@ -206,10 +207,10 @@ export async function composeFitPage(
   g.font = `8px ${FONT}`
   g.textAlign = 'left'
   g.textBaseline = 'middle'
-  const cm = (2.54 * f.scale).toFixed(2).replace('.', ',')
+  const unit = getLang() === 'en' ? `${fmtNum(f.scale, 2)} in` : `${fmtNum(2.54 * f.scale, 2)} cm`
   const fy = f.pageH - f.margin + 4
   g.fillText(`${meta.title} · ${meta.versionLabel}`, f.margin, fy)
   g.textAlign = 'right'
-  g.fillText(`Scala ridotta: 1 casella = ${cm} cm (non adatta alle miniature)`, f.pageW - f.margin, fy)
+  g.fillText(t('Scala ridotta: 1 casella = {u} (non adatta alle miniature)', { u: unit }), f.pageW - f.margin, fy)
   return { canvas: c, pageW: f.pageW, pageH: f.pageH }
 }

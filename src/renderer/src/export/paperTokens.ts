@@ -7,6 +7,7 @@ import { PAPERS, MM, type Orientation, type PaperId } from './layout'
 import { drawBuiltin, ELEMENT_BY_ID } from '../elements/registry'
 import { getAssetCanvas, preloadAssets } from '../canvas/imageCache'
 import { toBytes } from './exporter'
+import { t } from '../i18n'
 
 export type TokenSource =
   | { type: 'numbered'; color: string; from: number; count: number }
@@ -120,15 +121,15 @@ function drawStrip(g: CanvasRenderingContext2D, spec: PaperTokenSpec, n: number,
   g.font = '5px sans-serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillText('piega', x + w / 2, y + flap / 2)
-  g.fillText('piega', x + w / 2, y + flap + 2 * h + flap / 2)
+  g.fillText(t('piega'), x + w / 2, y + flap / 2)
+  g.fillText(t('piega'), x + w / 2, y + flap + 2 * h + flap / 2)
 }
 
 /** Compone le pagine (una per foglio) a una data risoluzione. */
 export async function composePaperTokenPages(spec: PaperTokenSpec, dpi: number, maxPages = 99): Promise<HTMLCanvasElement[]> {
   if (spec.source.type === 'asset') await preloadAssets([spec.source.asset])
   const L = layoutGrid(spec)
-  if (L.perPage < 1) throw new Error('Il token è troppo grande per il foglio scelto: riduci la dimensione o usa un foglio più grande.')
+  if (L.perPage < 1) throw new Error(t('Il token è troppo grande per il foglio scelto: riduci la dimensione o usa un foglio più grande.'))
   const total = tokenCount(spec)
   const pages: HTMLCanvasElement[] = []
   const k = dpi / 72
@@ -154,7 +155,7 @@ export async function composePaperTokenPages(spec: PaperTokenSpec, dpi: number, 
     g.font = '7px sans-serif'
     g.textAlign = 'left'
     g.textBaseline = 'alphabetic'
-    g.fillText('Token di carta: ritaglia lungo il contorno continuo, piega sulle linee tratteggiate (a metà e alle alette), piega le alette in direzioni opposte per formare la base. Stampa al 100%.', L.m, L.pageH - Math.max(4, L.m / 3))
+    g.fillText(t('Token di carta: ritaglia lungo il contorno continuo, piega sulle linee tratteggiate (a metà e alle alette), piega le alette in direzioni opposte per formare la base. Stampa al 100%.'), L.m, L.pageH - Math.max(4, L.m / 3))
     pages.push(c)
     await new Promise((r) => setTimeout(r, 0))
   }
@@ -165,7 +166,7 @@ export async function paperTokensToPdf(spec: PaperTokenSpec, dpi = 300): Promise
   const L = layoutGrid(spec)
   const pages = await composePaperTokenPages(spec, dpi)
   const pdf = await PDFDocument.create()
-  pdf.setTitle('Token di carta')
+  pdf.setTitle(t('Token di carta'))
   for (const c of pages) {
     const jpg = await pdf.embedJpg(await toBytes(c, 'image/jpeg', 0.93))
     const p = pdf.addPage([L.pageW, L.pageH])

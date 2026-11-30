@@ -1,5 +1,6 @@
 // Valori iniziali per un nuovo progetto.
 import type { LayerId, LayerState, MapDoc, MapItem } from '../types'
+import { t } from '../i18n'
 
 export const DOC_VERSION = 1
 
@@ -21,7 +22,7 @@ export function newDoc(partial: Partial<MapDoc> = {}): MapDoc {
   return {
     version: DOC_VERSION,
     id: uid('p'),
-    name: 'Nuova mappa',
+    name: t('Nuova mappa'),
     cols: 30,
     rows: 20,
     gridType: 'square',

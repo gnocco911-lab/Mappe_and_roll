@@ -11,6 +11,7 @@ import { placeAt } from '../canvas/placement'
 import { Modal } from './Modal'
 import { NumInput } from './controls'
 import { AssetThumb, DEFAULT_USER_CATEGORIES } from './LibraryPanel'
+import { t, tk } from '../i18n'
 
 function Preview({ asset, onPick }: { asset: CustomAsset; onPick: (hex: string) => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -54,7 +55,7 @@ function Preview({ asset, onPick }: { asset: CustomAsset; onPick: (hex: string) 
     onPick('#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join(''))
   }
 
-  return <canvas ref={ref} className="import-preview" width={320} height={240} onClick={pick} title="Clicca per scegliere il colore da rendere trasparente" />
+  return <canvas ref={ref} className="import-preview" width={320} height={240} onClick={pick} title={t('Clicca per scegliere il colore da rendere trasparente')} />
 }
 
 export function ImportDialog() {
@@ -69,7 +70,7 @@ export function ImportDialog() {
   useEffect(() => { setList(drafts); setIdx(0) }, [drafts])
   const close = () => useUI.getState().openDialog(null)
   const cur = list[idx]
-  const cats = useMemo(() => [...new Set([...DEFAULT_USER_CATEGORIES, ...userItems.map((a) => a.category)])], [userItems])
+  const cats = useMemo(() => [...new Set([...DEFAULT_USER_CATEGORIES.map((c) => t(c)), ...userItems.map((a) => a.category)])], [userItems])
   if (!cur || (dialog !== 'importImages' && dialog !== 'libraryEdit')) return null
 
   const upd = (patch: Partial<CustomAsset>) => setList((l) => l.map((a, i) => (i === idx ? { ...a, ...patch } : a)))
@@ -83,9 +84,9 @@ export function ImportDialog() {
       // aggiorna anche le copie già nel progetto corrente
       const st = useDoc.getState()
       for (const a of list) if (st.assets[a.id]) st.addAsset(a)
-      useUI.getState().showToast('Elemento aggiornato')
+      useUI.getState().showToast(t('Elemento aggiornato'))
     } else {
-      useUI.getState().showToast(list.length === 1 ? 'Elemento aggiunto alla libreria' : `${list.length} elementi aggiunti alla libreria`)
+      useUI.getState().showToast(list.length === 1 ? t('Elemento aggiunto alla libreria') : t('{n} elementi aggiunti alla libreria', { n: list.length }))
     }
     close()
     if (place && mode === 'new' && list.length === 1) {
@@ -100,14 +101,14 @@ export function ImportDialog() {
 
   return (
     <Modal
-      title={mode === 'edit' ? 'Modifica elemento' : list.length > 1 ? `Importa ${list.length} immagini` : 'Importa immagine'}
+      title={mode === 'edit' ? t('Modifica elemento') : list.length > 1 ? t('Importa {n} immagini', { n: list.length }) : t('Importa immagine')}
       onClose={close}
       width={list.length > 1 ? 860 : 640}
       footer={
         <>
-          <button className="btn" onClick={close}>Annulla</button>
-          {mode === 'new' && list.length === 1 && <button className="btn" onClick={() => finish(true)} data-testid="import-save-place">Salva e inserisci nella mappa</button>}
-          <button className="btn primary" onClick={() => finish(false)} data-testid="import-save">{mode === 'edit' ? 'Salva modifiche' : 'Salva nella libreria'}</button>
+          <button className="btn" onClick={close}>{t('Annulla')}</button>
+          {mode === 'new' && list.length === 1 && <button className="btn" onClick={() => finish(true)} data-testid="import-save-place">{t('Salva e inserisci nella mappa')}</button>}
+          <button className="btn primary" onClick={() => finish(false)} data-testid="import-save">{mode === 'edit' ? t('Salva modifiche') : t('Salva nella libreria')}</button>
         </>
       }
     >
@@ -125,55 +126,55 @@ export function ImportDialog() {
         <div className="import-main">
           <div className="checker"><Preview asset={cur} onPick={(hex) => upd({ keyColor: hex })} /></div>
           <div className="form-grid">
-            <label>Nome</label>
+            <label>{t('Nome')}</label>
             <input value={cur.name} onChange={(e) => upd({ name: e.target.value })} onKeyDown={(e) => e.stopPropagation()} data-testid="import-name" />
-            <label>Categoria</label>
+            <label>{t('Categoria')}</label>
             <input list="cats" value={cur.category} onChange={(e) => upd({ category: e.target.value })} onKeyDown={(e) => e.stopPropagation()} />
             <datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
-            <label>Tag</label>
+            <label>{t('Tag')}</label>
             <input
-              placeholder="separati da virgola: goblin, mostro, piccolo"
+              placeholder={t('separati da virgola: goblin, mostro, piccolo')}
               value={cur.tags.join(', ')}
               onChange={(e) => upd({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })}
               onKeyDown={(e) => e.stopPropagation()}
             />
-            <label>Dimensione (caselle)</label>
+            <label>{t('Dimensione (caselle)')}</label>
             <div className="row">
-              <NumInput value={cur.wCells} min={0.25} max={40} step={0.5} onCommit={(v) => upd(lock ? { wCells: v, hCells: Math.max(0.25, Math.round((v / ratio) * 100) / 100) } : { wCells: v })} title="Larghezza in caselle" /> ×
-              <NumInput value={cur.hCells} min={0.25} max={40} step={0.5} onCommit={(v) => upd(lock ? { hCells: v, wCells: Math.max(0.25, Math.round(v * ratio * 100) / 100) } : { hCells: v })} title="Altezza in caselle" />
-              <label className="toggle"><input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} /><span>mantieni proporzioni</span></label>
+              <NumInput value={cur.wCells} min={0.25} max={40} step={0.5} onCommit={(v) => upd(lock ? { wCells: v, hCells: Math.max(0.25, Math.round((v / ratio) * 100) / 100) } : { wCells: v })} title={t('Larghezza in caselle')} /> ×
+              <NumInput value={cur.hCells} min={0.25} max={40} step={0.5} onCommit={(v) => upd(lock ? { hCells: v, wCells: Math.max(0.25, Math.round(v * ratio * 100) / 100) } : { hCells: v })} title={t('Altezza in caselle')} />
+              <label className="toggle"><input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} /><span>{t('mantieni proporzioni')}</span></label>
             </div>
             <label />
             <div className="row">
-              {[[1, 1, 'Medio 1×1'], [2, 2, 'Grande 2×2'], [3, 3, 'Enorme 3×3'], [4, 4, 'Mastodontico 4×4']].map(([w, h, l]) => (
-                <button key={l as string} className="chip small" onClick={() => upd({ wCells: w as number, hCells: h as number })}>{l as string}</button>
+              {[[1, 1, tk('Medio 1×1')], [2, 2, tk('Grande 2×2')], [3, 3, tk('Enorme 3×3')], [4, 4, tk('Mastodontico 4×4')]].map(([w, h, l]) => (
+                <button key={l as string} className="chip small" onClick={() => upd({ wCells: w as number, hCells: h as number })}>{t(l as string)}</button>
               ))}
             </div>
-            <label>Sfondo trasparente</label>
+            <label>{t('Sfondo trasparente')}</label>
             <div className="col">
               <div className="row">
                 <label className="toggle">
                   <input type="checkbox" checked={!!cur.keyColor} onChange={(e) => upd({ keyColor: e.target.checked ? cur.keyColor ?? '#ffffff' : null })} data-testid="import-key-toggle" />
-                  <span>Rendi trasparente un colore</span>
+                  <span>{t('Rendi trasparente un colore')}</span>
                 </label>
                 {cur.keyColor && <input type="color" className="color" value={cur.keyColor} onChange={(e) => upd({ keyColor: e.target.value })} />}
-                {cur.keyColor && <button className="chip small" onClick={() => upd({ keyColor: '#ffffff' })}>Bianco</button>}
+                {cur.keyColor && <button className="chip small" onClick={() => upd({ keyColor: '#ffffff' })}>{t('Bianco')}</button>}
               </div>
               {cur.keyColor && (
                 <>
                   <div className="row">
-                    <span className="hint">Tolleranza</span>
+                    <span className="hint">{t('Tolleranza')}</span>
                     <input type="range" min={0} max={60} value={cur.tolerance} onChange={(e) => upd({ tolerance: Number(e.target.value) })} />
                     <span className="hint">{cur.tolerance}</span>
                   </div>
-                  <label className="toggle"><input type="checkbox" checked={!!cur.keyEdge} onChange={(e) => upd({ keyEdge: e.target.checked })} /><span>Solo lo sfondo collegato ai bordi</span></label>
-                  <span className="hint">Suggerimento: clicca sull'anteprima per scegliere il colore da rendere trasparente.</span>
+                  <label className="toggle"><input type="checkbox" checked={!!cur.keyEdge} onChange={(e) => upd({ keyEdge: e.target.checked })} /><span>{t('Solo lo sfondo collegato ai bordi')}</span></label>
+                  <span className="hint">{t('Suggerimento: clicca sull\'anteprima per scegliere il colore da rendere trasparente.')}</span>
                 </>
               )}
             </div>
           </div>
           {list.length > 1 && (
-            <button className="btn small" onClick={applyAll}>Applica categoria, tag e trasparenza a tutte le immagini</button>
+            <button className="btn small" onClick={applyAll}>{t('Applica categoria, tag e trasparenza a tutte le immagini')}</button>
           )}
         </div>
       </div>

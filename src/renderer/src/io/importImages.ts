@@ -2,6 +2,7 @@
 import type { CustomAsset } from '../types'
 import { uid } from '../core/defaults'
 import { bytesToDataUrl, mimeFromName } from './bytes'
+import { t } from '../i18n'
 
 const MAX_SIDE = 2048
 
@@ -9,7 +10,7 @@ function loadImg(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('Immagine non leggibile'))
+    img.onerror = () => reject(new Error(t('Immagine non leggibile')))
     img.src = url
   })
 }
@@ -18,7 +19,7 @@ function loadImg(url: string): Promise<HTMLImageElement> {
 export function prettyName(file: string): string {
   const base = file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '')
   const s = base.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim()
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Elemento'
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : t('Elemento')
 }
 
 /** Dimensione predefinita in caselle: il lato corto vale 1 casella, arrotondato a mezza casella. */
@@ -28,9 +29,9 @@ export function guessCells(w: number, h: number): { wCells: number; hCells: numb
   return { wCells: r(w / short), hCells: r(h / short) }
 }
 
-export async function fileToAsset(fileName: string, data: Uint8Array, category = 'Altro'): Promise<CustomAsset> {
+export async function fileToAsset(fileName: string, data: Uint8Array, category = t('Altro')): Promise<CustomAsset> {
   let mime = mimeFromName(fileName)
-  if (!mime.startsWith('image/')) throw new Error(`"${fileName}" non è un'immagine supportata`)
+  if (!mime.startsWith('image/')) throw new Error(t('"{file}" non è un\'immagine supportata', { file: fileName }))
   let dataUrl = bytesToDataUrl(data, mime)
   const img = await loadImg(dataUrl)
   let w = img.naturalWidth || 256

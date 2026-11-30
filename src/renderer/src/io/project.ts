@@ -5,6 +5,7 @@ import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import type { CustomAsset, MapDoc } from '../types'
 import { DOC_VERSION, newDoc, defaultLayers } from '../core/defaults'
 import { bytesToDataUrl, dataUrlToBytes, extFromMime } from './bytes'
+import { t } from '../i18n'
 
 interface AssetMeta extends Omit<CustomAsset, 'dataUrl'> {
   file: string
@@ -30,9 +31,9 @@ export function serializeProject(doc: MapDoc, assets: Record<string, CustomAsset
 export function parseProject(bytes: Uint8Array): { doc: MapDoc; assets: Record<string, CustomAsset> } {
   const files = unzipSync(bytes)
   const pj = files['project.json']
-  if (!pj) throw new Error('File non valido: manca project.json')
+  if (!pj) throw new Error(t('File non valido: manca project.json'))
   const data = JSON.parse(strFromU8(pj))
-  if (data.format !== 'dnd-battlemap') throw new Error('Questo file non è una mappa di questa applicazione.')
+  if (data.format !== 'dnd-battlemap') throw new Error(t('Questo file non è una mappa di questa applicazione.'))
   const d = data.doc as Partial<MapDoc>
   // completa eventuali campi mancanti (file di versioni precedenti)
   const base = newDoc()

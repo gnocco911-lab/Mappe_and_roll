@@ -26,12 +26,15 @@ import { startImport } from './io/importFlow'
 import { filesFromDrop } from './io/importImages'
 import { askConfirm } from './store/confirmStore'
 import { getGrid } from './core/grid'
+import { LANGS, fmtDistance, fmtPrint, t, useLang, type Lang } from './i18n'
 
 function TopBar() {
   const doc = useDoc((s) => s.doc)
   const dirty = useDoc((s) => s.dirty)
   const canUndo = useDoc((s) => s.past.length > 0)
   const canRedo = useDoc((s) => s.future.length > 0)
+  const lang = useLang((s) => s.lang)
+  const setLang = useLang((s) => s.set)
   const btn = (icon: string, label: string, id: string, extra = '') => (
     <button className={'top-btn ' + extra} onClick={() => runAction(id)} title={label} data-testid={`top-${id}`}>
       <Icon name={icon} size={18} /><span>{label}</span>
@@ -40,22 +43,25 @@ function TopBar() {
   return (
     <div className="topbar">
       <div className="brand">⚔ Mappe and Roll</div>
-      {btn('new', 'Nuova', 'file.new')}
-      {btn('open', 'Apri', 'file.open')}
-      {btn('save', 'Salva', 'file.save')}
-      {btn('dice', 'Genera', 'file.generator')}
-      {btn('scissors', 'Token di carta', 'file.paperTokens')}
-      {btn('print', 'Esporta / Stampa', 'file.export', 'accent')}
+      {btn('new', t('Nuova'), 'file.new')}
+      {btn('open', t('Apri'), 'file.open')}
+      {btn('save', t('Salva'), 'file.save')}
+      {btn('dice', t('Genera'), 'file.generator')}
+      {btn('scissors', t('Token di carta'), 'file.paperTokens')}
+      {btn('print', t('Esporta / Stampa'), 'file.export', 'accent')}
       <div className="sep" />
-      <button className="top-btn" disabled={!canUndo} onClick={undo} title="Annulla (Ctrl+Z)" data-testid="top-undo"><Icon name="undo" size={18} /></button>
-      <button className="top-btn" disabled={!canRedo} onClick={redo} title="Ripeti (Ctrl+Maiusc+Z)" data-testid="top-redo"><Icon name="redo" size={18} /></button>
+      <button className="top-btn" disabled={!canUndo} onClick={undo} title={t('Annulla (Ctrl+Z)')} data-testid="top-undo"><Icon name="undo" size={18} /></button>
+      <button className="top-btn" disabled={!canRedo} onClick={redo} title={t('Ripeti (Ctrl+Maiusc+Z)')} data-testid="top-redo"><Icon name="redo" size={18} /></button>
       <div className="grow" />
-      <button className="doc-title" onClick={() => runAction('file.settings')} title="Impostazioni della mappa (nome, dimensione, griglia)" data-testid="doc-title">
+      <button className="doc-title" onClick={() => runAction('file.settings')} title={t('Impostazioni della mappa (nome, dimensione, griglia)')} data-testid="doc-title">
         {doc.name}{dirty ? ' •' : ''} <small>{doc.cols}×{doc.rows}</small>
       </button>
       <SupportButton />
-      <button className="top-btn" onClick={() => runAction('file.settings')} title="Impostazioni della mappa"><Icon name="settings" size={18} /></button>
-      <button className="top-btn" onClick={() => runAction('help.shortcuts')} title="Scorciatoie da tastiera"><Icon name="help" size={18} /></button>
+      <select className="lang-select" value={lang} onChange={(e) => setLang(e.target.value as Lang)} title={t('Lingua')} data-testid="lang-select">
+        {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+      </select>
+      <button className="top-btn" onClick={() => runAction('file.settings')} title={t('Impostazioni della mappa')}><Icon name="settings" size={18} /></button>
+      <button className="top-btn" onClick={() => runAction('help.shortcuts')} title={t('Scorciatoie da tastiera')}><Icon name="help" size={18} /></button>
     </div>
   )
 }
@@ -67,12 +73,12 @@ function StatusBar() {
   const g = getGrid(doc.gridType, doc.cols, doc.rows)
   return (
     <div className="statusbar">
-      <span>Mappa {doc.cols}×{doc.rows} caselle ({(doc.cols * 1.5).toLocaleString('it-IT')}×{(doc.rows * 1.5).toLocaleString('it-IT')} m)</span>
-      <span>In stampa: {(g.width * 2.54).toFixed(1).replace('.', ',')} × {(g.height * 2.54).toFixed(1).replace('.', ',')} cm</span>
-      <span>1 casella = 1,5 m = 2,54 cm</span>
+      <span>{t('Mappa {cols}×{rows} caselle ({w} × {h})', { cols: doc.cols, rows: doc.rows, w: fmtDistance(doc.cols), h: fmtDistance(doc.rows) })}</span>
+      <span>{t('In stampa: {w} × {h}', { w: fmtPrint(g.width), h: fmtPrint(g.height) })}</span>
+      <span>{t('1 casella = 1,5 m = 2,54 cm')}</span>
       <span className="grow" />
-      {sel > 0 && <span>{sel} selezionat{sel === 1 ? 'o' : 'i'}</span>}
-      <span>{past} passi annullabili</span>
+      {sel > 0 && <span>{sel === 1 ? t('1 selezionato') : t('{n} selezionati', { n: sel })}</span>}
+      <span>{t('{n} passi annullabili', { n: past })}</span>
       <SupportStatusLink />
     </div>
   )
@@ -97,8 +103,8 @@ export default function App() {
     if (a) {
       void a.readRecovery().then(async (bytes) => {
         if (!bytes) return
-        const r = await askConfirm('Recupero', 'È stata trovata una mappa non salvata dell\'ultima sessione. Vuoi ripristinarla?', [
-          { id: 'yes', label: 'Ripristina', kind: 'primary' }, { id: 'no', label: 'Elimina' }
+        const r = await askConfirm(t('Recupero'), t('È stata trovata una mappa non salvata dell\'ultima sessione. Vuoi ripristinarla?'), [
+          { id: 'yes', label: t('Ripristina'), kind: 'primary' }, { id: 'no', label: t('Elimina') }
         ])
         if (r === 'yes' && openProjectBytes(bytes, null)) useDoc.setState({ dirty: true })
         else void a.clearRecovery()
@@ -113,8 +119,8 @@ export default function App() {
 
   // salvataggio automatico ogni 20 secondi
   useEffect(() => {
-    const t = setInterval(() => { void autosave() }, 20000)
-    return () => clearInterval(t)
+    const timer = setInterval(() => { void autosave() }, 20000)
+    return () => clearInterval(timer)
   }, [])
 
   // titolo della finestra
@@ -145,18 +151,18 @@ export default function App() {
       if (map && (await confirmDiscard())) openProjectBytes(new Uint8Array(await map.arrayBuffer()), null)
       const files = await imagesPromise
       if (!files.length) {
-        if (!packs.length && !map) useUI.getState().showToast('Nessun file valido trovato (immagini PNG, JPG, WebP, SVG, pacchetti .dndlib o mappe .dndmap)')
+        if (!packs.length && !map) useUI.getState().showToast(t('Nessun file valido trovato (immagini PNG, JPG, WebP, SVG, pacchetti .dndlib o mappe .dndmap)'))
         return
       }
       await startImport(files)
     }
     const paste = async (e: ClipboardEvent) => {
-      const t = e.target as HTMLElement
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+      const target = e.target as HTMLElement
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
       const imgs = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'))
       if (!imgs.length) return
       e.preventDefault()
-      await startImport(await Promise.all(imgs.map(async (f, i) => ({ name: f.name && f.name !== 'image.png' ? f.name : `Immagine incollata ${i + 1}.png`, data: new Uint8Array(await f.arrayBuffer()) }))))
+      await startImport(await Promise.all(imgs.map(async (f, i) => ({ name: f.name && f.name !== 'image.png' ? f.name : `${t('Immagine incollata')} ${i + 1}.png`, data: new Uint8Array(await f.arrayBuffer()) }))))
     }
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragleave', leave)
@@ -182,8 +188,8 @@ export default function App() {
         <Toolbar />
         <aside className="side left">
           <div className="tabs big">
-            <button className={leftTab === 'terrain' ? 'active' : ''} onClick={() => setLeftTab('terrain')} data-testid="tab-terrain">Terreno</button>
-            <button className={leftTab === 'library' ? 'active' : ''} onClick={() => setLeftTab('library')} data-testid="tab-library">Libreria</button>
+            <button className={leftTab === 'terrain' ? 'active' : ''} onClick={() => setLeftTab('terrain')} data-testid="tab-terrain">{t('Terreno')}</button>
+            <button className={leftTab === 'library' ? 'active' : ''} onClick={() => setLeftTab('library')} data-testid="tab-library">{t('Libreria')}</button>
           </div>
           {leftTab === 'terrain' ? <TerrainPanel /> : <LibraryPanel />}
         </aside>
@@ -198,7 +204,7 @@ export default function App() {
         </aside>
       </div>
       <StatusBar />
-      {dropping && <div className="drop-overlay"><div>Rilascia qui immagini, cartelle o pacchetti<br /><small>PNG, JPG, WebP, SVG · pacchetti .dndlib · mappe .dndmap</small></div></div>}
+      {dropping && <div className="drop-overlay"><div>{t('Rilascia qui immagini, cartelle o pacchetti')}<br /><small>{t('PNG, JPG, WebP, SVG · pacchetti .dndlib · mappe .dndmap')}</small></div></div>}
       {dialog === 'newmap' && <NewMapDialog />}
       {dialog === 'mapsettings' && <MapSettingsDialog />}
       {dialog === 'shortcuts' && <ShortcutsDialog />}

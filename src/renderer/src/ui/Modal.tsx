@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from './Icons'
+import { t } from '../i18n'
 
 export function Modal({ title, onClose, children, width = 560, footer }: { title: string; onClose: () => void; children: ReactNode; width?: number; footer?: ReactNode }) {
   useEffect(() => {
@@ -13,7 +14,7 @@ export function Modal({ title, onClose, children, width = 560, footer }: { title
       <div className="modal" style={{ width }} role="dialog" aria-label={title}>
         <div className="modal-head">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} title="Chiudi"><Icon name="close" size={18} /></button>
+          <button className="icon-btn" onClick={onClose} title={t('Chiudi')}><Icon name="close" size={18} /></button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

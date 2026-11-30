@@ -4,6 +4,7 @@ import type { CustomAsset } from '../types'
 import { useUI } from '../store/uiStore'
 import { fileToAsset } from './importImages'
 import { IMAGE_FILTER, pickFiles, pickFolderImages } from './platform'
+import { t } from '../i18n'
 
 interface ImportState {
   drafts: CustomAsset[]
@@ -18,7 +19,7 @@ export const useImport = create<ImportState>((set) => ({
   set: (drafts, mode) => set({ drafts, mode })
 }))
 
-export async function startImport(files: { name: string; data: Uint8Array }[], category = 'Altro') {
+export async function startImport(files: { name: string; data: Uint8Array }[], category = t('Altro')) {
   const drafts: CustomAsset[] = []
   const errors: string[] = []
   for (const f of files) {
@@ -29,7 +30,7 @@ export async function startImport(files: { name: string; data: Uint8Array }[], c
       console.warn(e)
     }
   }
-  if (errors.length) useUI.getState().showToast(`Non importati (formato non valido): ${errors.slice(0, 3).join(', ')}${errors.length > 3 ? '…' : ''}`)
+  if (errors.length) useUI.getState().showToast(t('Non importati (formato non valido):') + ` ${errors.slice(0, 3).join(', ')}${errors.length > 3 ? '…' : ''}`)
   if (!drafts.length) return
   useImport.getState().set(drafts, 'new')
   useUI.getState().openDialog('importImages')
@@ -43,7 +44,7 @@ export async function importImagesFromDialog(category?: string) {
 export async function importFolderFromDialog(category?: string) {
   const files = await pickFolderImages()
   if (!files.length) {
-    useUI.getState().showToast('Nessuna immagine trovata nella cartella')
+    useUI.getState().showToast(t('Nessuna immagine trovata nella cartella'))
     return
   }
   await startImport(files, category)

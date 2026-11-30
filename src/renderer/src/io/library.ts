@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import type { CustomAsset } from '../types'
 import { bytesToDataUrl, dataUrlToBytes, extFromMime } from './bytes'
+import { t } from '../i18n'
 
 const DB_NAME = 'dnd-battlemap'
 const STORE = 'library'
@@ -115,9 +116,9 @@ export function exportLibrary(items: CustomAsset[], pack?: PackInfo): Uint8Array
 export function parsePack(bytes: Uint8Array): { items: CustomAsset[]; pack: PackInfo | null } {
   const files = unzipSync(bytes)
   const lj = files['library.json']
-  if (!lj) throw new Error('File non valido: manca library.json')
+  if (!lj) throw new Error(t('File non valido: manca library.json'))
   const data = JSON.parse(strFromU8(lj))
-  if (data.format !== 'dnd-battlemap-library') throw new Error('Questo file non è un pacchetto di questa applicazione.')
+  if (data.format !== 'dnd-battlemap-library') throw new Error(t('Questo file non è un pacchetto di questa applicazione.'))
   const out: CustomAsset[] = []
   for (const m of data.items as LibMeta[]) {
     const f = files[m.file]
@@ -128,7 +129,7 @@ export function parsePack(bytes: Uint8Array): { items: CustomAsset[]; pack: Pack
   const p = data.pack
   const pack: PackInfo | null = p && typeof p === 'object'
     ? {
-        name: clip(p.name, 80) || 'Pacchetto senza nome',
+        name: clip(p.name, 80) || t('Pacchetto senza nome'),
         author: clip(p.author, 80),
         description: clip(p.description, 600),
         version: clip(p.version, 20),

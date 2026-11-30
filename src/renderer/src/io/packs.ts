@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { parsePack, useLibrary, type PackInfo } from './library'
 import { useUI } from '../store/uiStore'
 import { LIBRARY_FILTER, pickFiles } from './platform'
+import { t } from '../i18n'
 
 interface PackNotice {
   pack: PackInfo | null
@@ -27,7 +28,7 @@ export async function importPackBytes(bytes: Uint8Array): Promise<boolean> {
     usePackNotice.getState().set({ pack, count: items.length })
     return true
   } catch (e) {
-    useUI.getState().showToast('Pacchetto non valido: ' + (e as Error).message)
+    useUI.getState().showToast(t('Pacchetto non valido:') + ' ' + (e as Error).message)
     return false
   }
 }

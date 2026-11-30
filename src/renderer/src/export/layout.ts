@@ -1,11 +1,13 @@
 // Calcolo del layout di stampa: come dividere la mappa in fogli, con sovrapposizione.
 // Tutte le misure sono in punti tipografici (pt): 72 pt = 1 pollice = 2,54 cm = 1 casella.
 
+import { tk } from '../i18n'
+
 export type PaperId = 'A4' | 'A3' | 'Letter'
 export const PAPERS: Record<PaperId, { name: string; w: number; h: number }> = {
-  A4: { name: 'A4 (210 × 297 mm)', w: (210 / 25.4) * 72, h: (297 / 25.4) * 72 },
-  A3: { name: 'A3 (297 × 420 mm)', w: (297 / 25.4) * 72, h: (420 / 25.4) * 72 },
-  Letter: { name: 'Letter (8,5 × 11 in)', w: 612, h: 792 }
+  A4: { name: tk('A4 (210 × 297 mm)'), w: (210 / 25.4) * 72, h: (297 / 25.4) * 72 },
+  A3: { name: tk('A3 (297 × 420 mm)'), w: (297 / 25.4) * 72, h: (420 / 25.4) * 72 },
+  Letter: { name: tk('Letter (8,5 × 11 in)'), w: 612, h: 792 }
 }
 
 export const PT_PER_CELL = 72 // 1 casella = 1 pollice = 2,54 cm

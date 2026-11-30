@@ -11,12 +11,13 @@ import type { InkMode, ViewMode } from '../types'
 import { Modal } from './Modal'
 import { NumInput, Toggle } from './controls'
 import { SupportNote } from './Support'
+import { fmtPrint, t, tk } from '../i18n'
 
 const KINDS: { id: ExportKind; title: string; text: string }[] = [
-  { id: 'pdfTiled', title: 'PDF in scala reale su più fogli', text: 'Per le miniature: ogni casella misura 2,54 cm. Con segni di taglio, numerazione e schema di montaggio.' },
-  { id: 'pdfFit', title: 'PDF su una sola pagina', text: 'La mappa intera ridotta per stare su un foglio (utile per consultazione e note).' },
-  { id: 'pngFit', title: 'PNG su una sola pagina', text: 'Come sopra, ma come immagine (300 DPI).' },
-  { id: 'pngHigh', title: 'PNG ad alta risoluzione (300 DPI)', text: 'Tutta la mappa in scala reale, per programmi di stampa o tavoli virtuali.' }
+  { id: 'pdfTiled', title: tk('PDF in scala reale su più fogli'), text: tk('Per le miniature: ogni casella misura 2,54 cm. Con segni di taglio, numerazione e schema di montaggio.') },
+  { id: 'pdfFit', title: tk('PDF su una sola pagina'), text: tk('La mappa intera ridotta per stare su un foglio (utile per consultazione e note).') },
+  { id: 'pngFit', title: tk('PNG su una sola pagina'), text: tk('Come sopra, ma come immagine (300 DPI).') },
+  { id: 'pngHigh', title: tk('PNG ad alta risoluzione (300 DPI)'), text: tk('Tutta la mappa in scala reale, per programmi di stampa o tavoli virtuali.') }
 ]
 
 export function ExportDialog() {
@@ -27,6 +28,7 @@ export function ExportDialog() {
   const [preview, setPreview] = useState<{ version: ViewMode; pages: PreviewPage[] }[] | null>(null)
   const [zoomed, setZoomed] = useState<PreviewPage | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
   const set = (patch: Partial<ExportSettings>) => setS((o) => ({ ...o, ...patch }))
 
   const { plan, grid } = useMemo(() => describePlan(doc, s), [doc, s])
@@ -41,6 +43,7 @@ export function ExportDialog() {
 
   const run = async () => {
     setMsg(null)
+    setDone(false)
     setPreview(null)
     const { doc: d, assets } = useDoc.getState()
     const outs: Output[] = []
@@ -50,25 +53,26 @@ export function ExportDialog() {
         const o = await exportVersion(d, assets, order[i], s, (f, text) => setBusy({ f: (i + f) / order.length, text }))
         outs.push(o)
       }
-      setBusy({ f: 1, text: 'Salvataggio…' })
+      setBusy({ f: 1, text: t('Salvataggio…') })
       const png = s.kind === 'pngFit' || s.kind === 'pngHigh'
       const ext = png ? 'png' : 'pdf'
-      const safe = d.name.replace(/[\\/:*?"<>|]+/g, '_') || 'mappa'
+      const safe = d.name.replace(/[\\/:*?"<>|]+/g, '_') || t('mappa')
       const single = outs.length === 1
       const saved = await saveMany(
         safe, ext, [png ? PNG_FILTER : PDF_FILTER],
-        outs.map((o) => ({ suffix: single && outs[0].version === 'master' && s.versions.length === 1 ? '' : VERSION_SUFFIX[o.version], data: o.bytes })),
+        outs.map((o) => ({ suffix: single && outs[0].version === 'master' && s.versions.length === 1 ? '' : t(VERSION_SUFFIX[o.version]), data: o.bytes })),
         png ? 'image/png' : 'application/pdf'
       )
       setBusy(null)
       if (saved) {
         const notes = outs.map((o) => o.note).filter(Boolean)
-        setMsg(`Esportazione completata (${saved.length} file).${notes.length ? ' ' + notes[0] : ''}`)
-        useUI.getState().showToast('Esportazione completata')
+        setDone(true)
+        setMsg(t('Esportazione completata ({n} file).', { n: saved.length }) + (notes.length ? ' ' + notes[0] : ''))
+        useUI.getState().showToast(t('Esportazione completata'))
       }
     } catch (e) {
       setBusy(null)
-      setMsg('Errore durante l\'esportazione: ' + (e as Error).message)
+      setMsg(t('Errore durante l\'esportazione:') + ' ' + (e as Error).message)
     }
   }
 
@@ -80,98 +84,97 @@ export function ExportDialog() {
       const order = (['master', 'players'] as ViewMode[]).filter((v) => s.versions.includes(v))
       const all: { version: ViewMode; pages: PreviewPage[] }[] = []
       for (let i = 0; i < order.length; i++) {
-        const pages = await buildPreview(d, assets, order[i], s, (f, text) => setBusy({ f: (i + f) / order.length, text: `Anteprima ${order[i] === 'master' ? 'Master' : 'Giocatori'}: ${text}` }))
+        const pages = await buildPreview(d, assets, order[i], s, (f, text) => setBusy({ f: (i + f) / order.length, text: `${t('Anteprima')} ${order[i] === 'master' ? t('Master') : t('Giocatori')}: ${text}` }))
         all.push({ version: order[i], pages })
       }
       setPreview(all)
     } catch (e) {
-      setMsg('Errore nell\'anteprima: ' + (e as Error).message)
+      setMsg(t('Errore nell\'anteprima:') + ' ' + (e as Error).message)
     }
     setBusy(null)
   }
 
-  const cmW = cellsToCm(grid.width).toFixed(1).replace('.', ',')
-  const cmH = cellsToCm(grid.height).toFixed(1).replace('.', ',')
+
 
   return (
     <Modal
-      title="Esporta e stampa"
+      title={t('Esporta e stampa')}
       onClose={busy ? () => undefined : close}
       width={820}
       footer={
         <>
-          <button className="btn" onClick={close} disabled={!!busy}>Chiudi</button>
-          <button className="btn" onClick={doPreview} disabled={!!busy} data-testid="btn-preview">Anteprima di stampa</button>
-          <button className="btn primary" onClick={run} disabled={!!busy} data-testid="btn-export-run">Esporta…</button>
+          <button className="btn" onClick={close} disabled={!!busy}>{t('Chiudi')}</button>
+          <button className="btn" onClick={doPreview} disabled={!!busy} data-testid="btn-preview">{t('Anteprima di stampa')}</button>
+          <button className="btn primary" onClick={run} disabled={!!busy} data-testid="btn-export-run">{t('Esporta…')}</button>
         </>
       }
     >
       <div className="export-layout">
         <div className="export-col">
-          <h4>Formato</h4>
+          <h4>{t('Formato')}</h4>
           {KINDS.map((k) => (
             <label key={k.id} className={'radio-card' + (s.kind === k.id ? ' active' : '')}>
               <input type="radio" name="kind" checked={s.kind === k.id} onChange={() => set({ kind: k.id })} data-testid={`kind-${k.id}`} />
-              <span><b>{k.title}</b><small>{k.text}</small></span>
+              <span><b>{t(k.title)}</b><small>{t(k.text)}</small></span>
             </label>
           ))}
         </div>
         <div className="export-col">
-          <h4>Versioni</h4>
+          <h4>{t('Versioni')}</h4>
           <div className="row wrap">
-            <Toggle checked={s.versions.includes('master')} onChange={() => toggleVersion('master')} label="Master (completa)" title="Tutto: trappole, porte segrete e note" />
-            <Toggle checked={s.versions.includes('players')} onChange={() => toggleVersion('players')} label="Giocatori" title="Senza il livello del Master; le porte segrete diventano muri" />
+            <Toggle checked={s.versions.includes('master')} onChange={() => toggleVersion('master')} label={t('Master (completa)')} title={t('Tutto: trappole, porte segrete e note')} />
+            <Toggle checked={s.versions.includes('players')} onChange={() => toggleVersion('players')} label={t('Giocatori')} title={t('Senza il livello del Master; le porte segrete diventano muri')} />
           </div>
           <p className="hint">
-            {s.versions.length === 2 ? 'Verranno creati due file: *_master e *_giocatori.' : s.versions[0] === 'players' ? 'Versione per i giocatori: il livello del Master non è incluso.' : 'Versione completa per il Master.'}
-            {!hasMaster && ' (Questa mappa non ha ancora trappole, note o porte segrete.)'}
+            {s.versions.length === 2 ? t('Verranno creati due file: *_master e *_giocatori.') : s.versions[0] === 'players' ? t('Versione per i giocatori: il livello del Master non è incluso.') : t('Versione completa per il Master.')}
+            {!hasMaster && ' ' + t('(Questa mappa non ha ancora trappole, note o porte segrete.)')}
           </p>
 
-          <h4>Inchiostro</h4>
+          <h4>{t('Inchiostro')}</h4>
           <div className="seg">
-            {([['color', 'Colori'], ['light', 'Risparmio (chiaro)'], ['bw', 'Bianco e nero']] as [InkMode, string][]).map(([id, l]) => (
-              <button key={id} className={s.ink === id ? 'active' : ''} onClick={() => set({ ink: id })}>{l}</button>
+            {([['color', tk('Colori')], ['light', tk('Risparmio (chiaro)')], ['bw', tk('Bianco e nero')]] as [InkMode, string][]).map(([id, l]) => (
+              <button key={id} className={s.ink === id ? 'active' : ''} onClick={() => set({ ink: id })}>{t(l)}</button>
             ))}
           </div>
-          <Toggle checked={s.showGrid} onChange={(v) => set({ showGrid: v })} label="Includi la griglia" />
+          <Toggle checked={s.showGrid} onChange={(v) => set({ showGrid: v })} label={t('Includi la griglia')} />
 
           {(tiled || fitOpts) && (
             <>
-              <h4>Carta</h4>
+              <h4>{t('Carta')}</h4>
               <div className="form-grid compact">
-                <label>Formato</label>
+                <label>{t('Formato')}</label>
                 <select value={s.paper} onChange={(e) => set({ paper: e.target.value as PaperId })}>
-                  {Object.entries(PAPERS).map(([id, p]) => <option key={id} value={id}>{p.name}</option>)}
+                  {Object.entries(PAPERS).map(([id, p]) => <option key={id} value={id}>{t(p.name)}</option>)}
                 </select>
-                <label>Orientamento</label>
+                <label>{t('Orientamento')}</label>
                 <select value={s.orientation} onChange={(e) => set({ orientation: e.target.value as Orientation })}>
-                  <option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option>
+                  <option value="auto">{t('Automatico')}</option><option value="portrait">{t('Verticale')}</option><option value="landscape">{t('Orizzontale')}</option>
                 </select>
-                <label>Margine (mm)</label>
-                <NumInput value={s.marginMm} min={tiled ? 8 : 0} max={30} step={1} decimals={0} onCommit={(v) => set({ marginMm: v })} title="Margine bianco su ogni lato; contiene segni di taglio e numeri" />
+                <label>{t('Margine (mm)')}</label>
+                <NumInput value={s.marginMm} min={tiled ? 8 : 0} max={30} step={1} decimals={0} onCommit={(v) => set({ marginMm: v })} title={t('Margine bianco su ogni lato; contiene segni di taglio e numeri')} />
                 {tiled && (
                   <>
-                    <label>Sovrapposizione (mm)</label>
+                    <label>{t('Sovrapposizione (mm)')}</label>
                     <NumInput value={s.overlapMm} min={0} max={30} step={1} decimals={0} onCommit={(v) => set({ overlapMm: v })} />
-                    <label>Qualità (DPI)</label>
+                    <label>{t('Qualità (DPI)')}</label>
                     <select value={s.dpi} onChange={(e) => set({ dpi: Number(e.target.value) })}>
-                      <option value={150}>150 (veloce)</option><option value={200}>200 (consigliata)</option><option value={300}>300 (massima)</option>
+                      <option value={150}>{t('150 (veloce)')}</option><option value={200}>{t('200 (consigliata)')}</option><option value={300}>{t('300 (massima)')}</option>
                     </select>
                   </>
                 )}
               </div>
               {tiled && (
                 <div className="col">
-                  <Toggle checked={s.cropMarks} onChange={(v) => set({ cropMarks: v })} label="Segni di taglio" />
-                  <Toggle checked={s.sheetNumbers} onChange={(v) => set({ sheetNumbers: v })} label="Numerazione dei fogli" />
-                  <Toggle checked={s.assemblyPage} onChange={(v) => set({ assemblyPage: v })} label="Pagina con lo schema di montaggio" />
+                  <Toggle checked={s.cropMarks} onChange={(v) => set({ cropMarks: v })} label={t('Segni di taglio')} />
+                  <Toggle checked={s.sheetNumbers} onChange={(v) => set({ sheetNumbers: v })} label={t('Numerazione dei fogli')} />
+                  <Toggle checked={s.assemblyPage} onChange={(v) => set({ assemblyPage: v })} label={t('Pagina con lo schema di montaggio')} />
                 </div>
               )}
             </>
           )}
           <div className="info-box">
-            La mappa in scala reale misura <b>{cmW} × {cmH} cm</b>
-            {tiled && <> e richiede <b>{plan.sheets.length} {plan.sheets.length === 1 ? 'foglio' : 'fogli'}</b> {s.paper} ({plan.cols} × {plan.rows}, {plan.portrait ? 'verticali' : 'orizzontali'}).</>}
+            {t('La mappa in scala reale misura {w} × {h}', { w: fmtPrint(grid.width), h: fmtPrint(grid.height) })}
+            {tiled && <> {t('e richiede {n} {fogli} {paper} ({cols} × {rows}, {orient}).', { n: plan.sheets.length, fogli: plan.sheets.length === 1 ? t('foglio') : t('fogli'), paper: s.paper, cols: plan.cols, rows: plan.rows, orient: plan.portrait ? t('verticali') : t('orizzontali') })}</>}
             {s.kind === 'pngHigh' && <> → <b>{Math.round(grid.width * 300)} × {Math.round(grid.height * 300)} px</b>.</>}
           </div>
         </div>
@@ -184,16 +187,16 @@ export function ExportDialog() {
         </div>
       )}
       {msg && <div className="info-box" data-testid="export-msg">{msg}</div>}
-      {msg?.startsWith('Esportazione completata') && <SupportNote />}
+      {done && <SupportNote />}
 
       {preview && (
         <div className="preview" data-testid="preview">
           {preview.map(({ version, pages }) => (
             <div key={version}>
-              <h4>Anteprima — versione {version === 'master' ? 'Master' : 'Giocatori'} ({pages.length} {pages.length === 1 ? 'pagina' : 'pagine'})</h4>
+              <h4>{t('Anteprima — versione {v} ({n} {pagine})', { v: version === 'master' ? t('Master') : t('Giocatori'), n: pages.length, pagine: pages.length === 1 ? t('pagina') : t('pagine') })}</h4>
               <div className="preview-grid">
                 {pages.map((p, i) => (
-                  <figure key={i} onClick={() => setZoomed(p)} title="Clicca per ingrandire">
+                  <figure key={i} onClick={() => setZoomed(p)} title={t('Clicca per ingrandire')}>
                     <img src={p.url} alt={p.label} />
                     <figcaption>{p.label}</figcaption>
                   </figure>

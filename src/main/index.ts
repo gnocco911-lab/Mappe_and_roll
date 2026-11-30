@@ -4,6 +4,7 @@ import { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } from 'elect
 import { join, basename, extname } from 'node:path'
 import { existsSync, promises as fs } from 'node:fs'
 import { isSupportLink } from '../shared/support'
+import { menuText, type MenuLang } from '../shared/menuText'
 
 // stesso nome in sviluppo e nell'app installata
 app.setName('Mappe and Roll')
@@ -17,6 +18,7 @@ app.setName('Mappe and Roll')
 const isMac = process.platform === 'darwin'
 let win: BrowserWindow | null = null
 let forceClose = false
+let menuLang: MenuLang = 'it'
 
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif'])
 const recoveryPath = () => join(app.getPath('userData'), 'recupero.dndmap')
@@ -61,11 +63,12 @@ function createWindow() {
 }
 
 function buildMenu() {
-  const m = (label: string, action: string, accelerator?: string) => ({ label, accelerator, click: () => send('menu:action', action) })
+  const L = (label: string) => menuText(menuLang, label)
+  const m = (label: string, action: string, accelerator?: string) => ({ label: L(label), accelerator, click: () => send('menu:action', action) })
   const template: Electron.MenuItemConstructorOptions[] = [
-    ...(isMac ? [{ label: app.name, submenu: [{ role: 'about' as const, label: 'Informazioni' }, { type: 'separator' as const }, { role: 'hide' as const, label: 'Nascondi' }, { role: 'hideOthers' as const }, { role: 'unhide' as const }, { type: 'separator' as const }, { role: 'quit' as const, label: 'Esci' }] }] : []),
+    ...(isMac ? [{ label: app.name, submenu: [{ role: 'about' as const, label: L('Informazioni') }, { type: 'separator' as const }, { role: 'hide' as const, label: L('Nascondi') }, { role: 'hideOthers' as const }, { role: 'unhide' as const }, { type: 'separator' as const }, { role: 'quit' as const, label: L('Esci') }] }] : []),
     {
-      label: 'File',
+      label: L('File'),
       submenu: [
         m('Nuova mappa…', 'file.new', 'CmdOrCtrl+N'),
         m('Apri…', 'file.open', 'CmdOrCtrl+O'),
@@ -78,11 +81,11 @@ function buildMenu() {
         m('Generatore casuale…', 'file.generator'),
         m('Token di carta da ritagliare…', 'file.paperTokens'),
         m('Impostazioni mappa…', 'file.settings'),
-        ...(isMac ? [] : [{ type: 'separator' as const }, { role: 'quit' as const, label: 'Esci' }])
+        ...(isMac ? [] : [{ type: 'separator' as const }, { role: 'quit' as const, label: L('Esci') }])
       ]
     },
     {
-      label: 'Modifica',
+      label: L('Modifica'),
       submenu: [
         m('Annulla', 'edit.undo', 'CmdOrCtrl+Z'),
         m('Ripeti', 'edit.redo', 'CmdOrCtrl+Shift+Z'),
@@ -95,7 +98,7 @@ function buildMenu() {
       ]
     },
     {
-      label: 'Visualizza',
+      label: L('Visualizza'),
       submenu: [
         m('Ingrandisci', 'view.zoomIn', 'CmdOrCtrl+Plus'),
         m('Riduci', 'view.zoomOut', 'CmdOrCtrl+-'),
@@ -104,13 +107,26 @@ function buildMenu() {
         m('Mostra / nascondi griglia', 'view.grid'),
         m('Aggancio alla griglia', 'view.snap'),
         { type: 'separator' },
-        { role: 'togglefullscreen', label: 'Schermo intero' },
-        ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' as const, label: 'Strumenti sviluppatore' }])
+        { role: 'togglefullscreen', label: L('Schermo intero') },
+        ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' as const, label: L('Strumenti sviluppatore') }])
       ]
     },
     {
-      label: 'Aiuto',
-      submenu: [m('♥ Dona (l\'app è gratuita)…', 'help.donate'), { type: 'separator' }, m('Scorciatoie da tastiera', 'help.shortcuts'), m('Informazioni', 'help.about')]
+      label: L('Aiuto'),
+      submenu: [
+        m('♥ Dona (l\'app è gratuita)…', 'help.donate'),
+        { type: 'separator' },
+        {
+          label: L('Lingua / Language'),
+          submenu: [
+            { label: 'Italiano', type: 'radio', checked: menuLang === 'it', click: () => send('menu:action', 'lang.it') },
+            { label: 'English', type: 'radio', checked: menuLang === 'en', click: () => send('menu:action', 'lang.en') }
+          ]
+        },
+        { type: 'separator' },
+        m('Scorciatoie da tastiera', 'help.shortcuts'),
+        m('Informazioni', 'help.about')
+      ]
     }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
@@ -177,6 +193,14 @@ function registerIpc() {
   ipcMain.handle('recovery:clear', async () => { try { await fs.unlink(recoveryPath()) } catch { /* niente da cancellare */ } })
 
   ipcMain.on('window:title', (_e, title: string) => win?.setTitle(title))
+  // la lingua scelta nell'interfaccia vale anche per il menu
+  ipcMain.on('app:language', (_e, lang: string) => {
+    const l: MenuLang = lang === 'en' ? 'en' : 'it'
+    if (l !== menuLang) {
+      menuLang = l
+      buildMenu()
+    }
+  })
   // apre nel browser un link per le donazioni (solo siti di donazione conosciuti)
   ipcMain.handle('support:open', async (_e, url: string) => {
     if (!isSupportLink(url)) return false
@@ -199,6 +223,7 @@ app.whenReady().then(() => {
     cb({ cancel: !local })
   })
   registerIpc()
+  menuLang = app.getLocale().toLowerCase().startsWith('it') ? 'it' : 'en'
   buildMenu()
   createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })

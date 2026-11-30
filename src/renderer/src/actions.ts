@@ -10,16 +10,17 @@ import { PROJECT_FILTER, api, openSupportLink, pickFiles, saveFileAs, writeFileT
 import { SUPPORT_URL, isSupportLink } from '../../shared/support'
 import { ensureLayerEditable } from './canvas/placement'
 import { measureText } from './canvas/MapScene'
+import { t, useLang } from './i18n'
 
 // ------------------------------------------------------------------ progetti
 
 /** Se ci sono modifiche non salvate chiede cosa fare. true = si può proseguire. */
 export async function confirmDiscard(): Promise<boolean> {
   if (!useDoc.getState().dirty) return true
-  const r = await askConfirm('Modifiche non salvate', 'La mappa ha modifiche non salvate. Vuoi salvarla prima di continuare?', [
-    { id: 'save', label: 'Salva', kind: 'primary' },
-    { id: 'discard', label: 'Non salvare', kind: 'danger' },
-    { id: 'cancel', label: 'Annulla' }
+  const r = await askConfirm(t('Modifiche non salvate'), t('La mappa ha modifiche non salvate. Vuoi salvarla prima di continuare?'), [
+    { id: 'save', label: t('Salva'), kind: 'primary' },
+    { id: 'discard', label: t('Non salvare'), kind: 'danger' },
+    { id: 'cancel', label: t('Annulla') }
   ])
   if (r === 'cancel') return false
   if (r === 'save') return saveProject()
@@ -45,7 +46,7 @@ export async function saveProject(saveAs = false): Promise<boolean> {
     const bytes = serializeProject(doc, assets)
     let path = filePath
     if (!path || saveAs) {
-      const safe = doc.name.replace(/[\\/:*?"<>|]+/g, '_') || 'mappa'
+      const safe = doc.name.replace(/[\\/:*?"<>|]+/g, '_') || t('mappa')
       path = await saveFileAs(`${safe}.dndmap`, bytes, [PROJECT_FILTER], 'application/zip')
       if (!path) return false
     } else {
@@ -54,10 +55,10 @@ export async function saveProject(saveAs = false): Promise<boolean> {
     useDoc.getState().setFilePath(path)
     useDoc.getState().markSaved()
     api()?.clearRecovery()
-    useUI.getState().showToast('Mappa salvata')
+    useUI.getState().showToast(t('Mappa salvata'))
     return true
   } catch (e) {
-    useUI.getState().showToast('Salvataggio non riuscito: ' + (e as Error).message)
+    useUI.getState().showToast(t('Salvataggio non riuscito:') + ' ' + (e as Error).message)
     return false
   }
 }
@@ -68,7 +69,7 @@ export function openProjectBytes(bytes: Uint8Array, path: string | null) {
     loadDocument(doc, assets, path)
     return true
   } catch (e) {
-    useUI.getState().showToast('Impossibile aprire il file: ' + (e as Error).message)
+    useUI.getState().showToast(t('Impossibile aprire il file:') + ' ' + (e as Error).message)
     return false
   }
 }
@@ -106,7 +107,7 @@ export function copySelection() {
   const items = selectedItems()
   if (!items.length) return
   useUI.getState().setClipboard(items)
-  useUI.getState().showToast(items.length === 1 ? 'Elemento copiato' : `${items.length} elementi copiati`)
+  useUI.getState().showToast(items.length === 1 ? t('Elemento copiato') : t('{n} elementi copiati', { n: items.length }))
 }
 
 export function cutSelection() {
@@ -206,7 +207,7 @@ export function moveSelectionToLayer(layer: MapItem['layer']) {
   const items = selectedItems()
   if (!items.length) return
   useDoc.getState().updateItems(items.map((i) => i.id), { layer })
-  useUI.getState().showToast(`Spostato sul livello "${LAYER_NAMES[layer]}"`)
+  useUI.getState().showToast(t('Spostato sul livello "{layer}"', { layer: t(LAYER_NAMES[layer]) }))
 }
 
 // ------------------------------------------------------------------ vista
@@ -282,6 +283,8 @@ export const ACTIONS: Record<string, () => void> = {
   'view.snap': () => useUI.getState().toggleSnap(),
   'help.shortcuts': () => useUI.getState().openDialog('shortcuts'),
   'help.about': () => useUI.getState().openDialog('about'),
+  'lang.it': () => useLang.getState().set('it'),
+  'lang.en': () => useLang.getState().set('en'),
   'help.donate': () => { if (isSupportLink(SUPPORT_URL)) void openSupportLink(SUPPORT_URL) }
 }
 

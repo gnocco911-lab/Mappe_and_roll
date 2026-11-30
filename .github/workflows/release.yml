@@ -97,13 +97,16 @@ jobs:
             dist/*.exe
             dist/*.dmg
           body: |
-            ## Scarica
-            - **Windows:** `Mappe-and-Roll-${{ steps.v.outputs.version }}-Windows-Installazione.exe` (installa l'app) oppure `…-Windows-Portatile.exe` (si avvia senza installare).
-            - **Mac:** `Mappe-and-Roll-${{ steps.v.outputs.version }}-Mac.dmg` (funziona sui Mac Intel e con chip Apple, macOS 11 o successivo).
+            ## Scarica / Download
+            - **Windows:** `Mappe-and-Roll-${{ steps.v.outputs.version }}-Windows-Installazione.exe` (installa l'app / installer) oppure / or `…-Windows-Portatile.exe` (senza installazione / portable).
+            - **Mac:** `Mappe-and-Roll-${{ steps.v.outputs.version }}-Mac.dmg` (Intel e chip Apple / Intel and Apple chip, macOS 11+).
 
-            ## Primo avvio
-            L'app è gratuita e non è firmata digitalmente (la firma è a pagamento), quindi la prima volta il sistema chiede conferma:
-            - **Windows:** se compare "Windows ha protetto il PC", clicca **Ulteriori informazioni → Esegui comunque**.
-            - **Mac:** trascina l'app in *Applicazioni*, poi clic destro sull'app → **Apri** → **Apri**.
+            ## Primo avvio / First launch
+            L'app è gratuita e non è firmata digitalmente, quindi la prima volta il sistema chiede conferma.
+            The app is free and not digitally signed, so the first time your system asks for confirmation.
+            - **Windows:** "Windows ha protetto il PC / Windows protected your PC" → **Ulteriori informazioni / More info → Esegui comunque / Run anyway**.
+            - **Mac:** clic destro sull'app / right-click the app → **Apri / Open** → **Apri / Open**.
 
-            Ti è utile? È gratis per tutti; se vuoi puoi sostenere il progetto: https://www.paypal.me/fiume1991
+            Interfaccia in italiano e inglese / Italian and English interface.
+
+            ♥ È gratis per tutti; se ti è utile puoi sostenere il progetto / It's free for everyone; if you find it useful you can support the project: https://www.paypal.me/fiume1991

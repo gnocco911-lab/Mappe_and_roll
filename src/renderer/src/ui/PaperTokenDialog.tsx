@@ -10,8 +10,9 @@ import { PDF_FILTER, saveFileAs } from '../io/platform'
 import type { CustomAsset } from '../types'
 import { Modal } from './Modal'
 import { NumInput } from './controls'
+import { fmtNum, fmtPrint, t, tk } from '../i18n'
 
-const SIZES: [number, string][] = [[0.5, 'Minuta 0,5'], [1, 'Media 1×1'], [2, 'Grande 2×2'], [3, 'Enorme 3×3'], [4, 'Mastodontica 4×4']]
+const SIZES: [number, string][] = [[0.5, tk('Minuta 0,5')], [1, tk('Media 1×1')], [2, tk('Grande 2×2')], [3, tk('Enorme 3×3')], [4, tk('Mastodontica 4×4')]]
 
 export function PaperTokenDialog() {
   const close = () => useUI.getState().openDialog(null)
@@ -57,7 +58,7 @@ export function PaperTokenDialog() {
   useEffect(() => {
     if (!spec) { setThumb(null); return }
     let alive = true
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const pages = await composePaperTokenPages(spec, 60, 1)
         if (!alive) return
@@ -67,7 +68,7 @@ export function PaperTokenDialog() {
         if (alive) { setThumb(null); setError((e as Error).message) }
       }
     }, 250)
-    return () => { alive = false; clearTimeout(t) }
+    return () => { alive = false; clearTimeout(timer) }
   }, [spec])
 
   const info = spec ? layoutGrid(spec) : null
@@ -79,8 +80,8 @@ export function PaperTokenDialog() {
     setBusy(true)
     try {
       const bytes = await paperTokensToPdf(spec, 300)
-      const path = await saveFileAs('token-di-carta.pdf', bytes, [PDF_FILTER], 'application/pdf')
-      if (path) { useUI.getState().showToast('Token di carta salvati'); close() }
+      const path = await saveFileAs(t('token-di-carta') + '.pdf', bytes, [PDF_FILTER], 'application/pdf')
+      if (path) { useUI.getState().showToast(t('Token di carta salvati')); close() }
     } catch (e) {
       setError((e as Error).message)
     }
@@ -88,60 +89,60 @@ export function PaperTokenDialog() {
   }
 
   return (
-    <Modal title="Token di carta da ritagliare e piegare" onClose={close} width={760}
-      footer={<><button className="btn" onClick={close}>Chiudi</button><button className="btn primary" onClick={exportPdf} disabled={!spec || busy || !!error || pages === 0} data-testid="btn-token-pdf">{busy ? 'Creazione…' : 'Crea PDF'}</button></>}>
+    <Modal title={t('Token di carta da ritagliare e piegare')} onClose={close} width={760}
+      footer={<><button className="btn" onClick={close}>{t('Chiudi')}</button><button className="btn primary" onClick={exportPdf} disabled={!spec || busy || !!error || pages === 0} data-testid="btn-token-pdf">{busy ? t('Creazione…') : t('Crea PDF')}</button></>}>
       <div className="export-layout">
         <div>
-          <h4>Immagine</h4>
+          <h4>{t('Immagine')}</h4>
           <div className="seg">
-            <button className={mode === 'numbered' ? 'active' : ''} onClick={() => setMode('numbered')}>Token numerato</button>
-            <button className={mode === 'asset' ? 'active' : ''} onClick={() => setMode('asset')} data-testid="pt-asset">Dalla mia libreria</button>
+            <button className={mode === 'numbered' ? 'active' : ''} onClick={() => setMode('numbered')}>{t('Token numerato')}</button>
+            <button className={mode === 'asset' ? 'active' : ''} onClick={() => setMode('asset')} data-testid="pt-asset">{t('Dalla mia libreria')}</button>
           </div>
           {mode === 'numbered' ? (
             <div className="form-grid compact">
-              <label>Colore</label>
+              <label>{t('Colore')}</label>
               <div className="row">{TOKEN_COLORS.map((c) => <button key={c} className={'swatch' + (color === c ? ' active' : '')} style={{ background: c }} onClick={() => setColor(c)} />)}</div>
-              <label>Primo numero</label>
+              <label>{t('Primo numero')}</label>
               <NumInput value={from} min={0} max={999} step={1} decimals={0} onCommit={setFrom} />
-              <label>Quanti token</label>
+              <label>{t('Quanti token')}</label>
               <NumInput value={count} min={1} max={60} step={1} decimals={0} onCommit={setCount} />
             </div>
           ) : assets.length ? (
             <div className="form-grid compact">
-              <label>Elemento</label>
+              <label>{t('Elemento')}</label>
               <select value={asset?.id} onChange={(e) => setAssetId(e.target.value)}>{assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-              <label>Copie</label>
+              <label>{t('Copie')}</label>
               <NumInput value={copies} min={1} max={60} step={1} decimals={0} onCommit={setCopies} />
             </div>
           ) : (
-            <p className="hint">La libreria personale è vuota: importa prima qualche immagine (scheda Libreria → La mia libreria).</p>
+            <p className="hint">{t('La libreria personale è vuota: importa prima qualche immagine (scheda Libreria → La mia libreria).')}</p>
           )}
-          <h4>Dimensione</h4>
-          <div className="row">{SIZES.map(([n, l]) => <button key={n} className={'chip small' + (size === n ? ' active' : '')} onClick={() => setSize(n)}>{l}</button>)}</div>
+          <h4>{t('Dimensione')}</h4>
+          <div className="row">{SIZES.map(([n, l]) => <button key={n} className={'chip small' + (size === n ? ' active' : '')} onClick={() => setSize(n)}>{t(l)}</button>)}</div>
           <div className="form-grid compact">
-            <label>Altezza figura</label>
+            <label>{t('Altezza figura')}</label>
             <div className="row">
-              <label className="toggle"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /><span>automatica</span></label>
+              <label className="toggle"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /><span>{t('automatica')}</span></label>
               {!auto && <NumInput value={heightCells} min={0.3} max={6} step={0.25} onCommit={setHeightCells} />}
-              <span className="hint">{(spec ? spec.heightCells : 0).toFixed(2).replace('.', ',')} caselle</span>
+              <span className="hint">{t('{n} caselle', { n: fmtNum(spec ? spec.heightCells : 0, 2) })}</span>
             </div>
-            <label>Colore base</label>
+            <label>{t('Colore base')}</label>
             <input type="color" className="color" value={baseColor} onChange={(e) => setBaseColor(e.target.value)} />
-            <label>Foglio</label>
-            <select value={paper} onChange={(e) => setPaper(e.target.value as PaperId)}>{Object.entries(PAPERS).map(([id, p]) => <option key={id} value={id}>{p.name}</option>)}</select>
-            <label>Orientamento</label>
+            <label>{t('Foglio')}</label>
+            <select value={paper} onChange={(e) => setPaper(e.target.value as PaperId)}>{Object.entries(PAPERS).map(([id, p]) => <option key={id} value={id}>{t(p.name)}</option>)}</select>
+            <label>{t('Orientamento')}</label>
             <select value={orientation} onChange={(e) => setOrientation(e.target.value as Orientation)}>
-              <option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option>
+              <option value="auto">{t('Automatico')}</option><option value="portrait">{t('Verticale')}</option><option value="landscape">{t('Orizzontale')}</option>
             </select>
           </div>
           <div className="info-box">
-            {error ? error : info ? <>{total} token · {info.cols}×{info.rows} per foglio · <b>{pages} {pages === 1 ? 'foglio' : 'fogli'}</b>. Larghezza reale: {(size * 2.54).toFixed(1).replace('.', ',')} cm.</> : null}
+            {error ? error : info ? t('{total} token · {cols}×{rows} per foglio · {pages} {fogli}. Larghezza reale: {w}.', { total, cols: info.cols, rows: info.rows, pages, fogli: pages === 1 ? t('foglio') : t('fogli'), w: fmtPrint(size) }) : null}
           </div>
         </div>
         <div>
-          <h4>Anteprima della prima pagina</h4>
-          {thumb && <img src={thumb} alt="Anteprima" style={{ width: '100%', background: '#fff', borderRadius: 4, boxShadow: '0 2px 8px #0008' }} />}
-          <p className="hint">Come si usa: ritaglia lungo il contorno continuo, piega a metà sulla linea centrale (le due figure si trovano una sopra e una sotto), piega le alette in direzioni opposte per fare la base e incolla le figure dorso contro dorso.</p>
+          <h4>{t('Anteprima della prima pagina')}</h4>
+          {thumb && <img src={thumb} alt={t('Anteprima')} style={{ width: '100%', background: '#fff', borderRadius: 4, boxShadow: '0 2px 8px #0008' }} />}
+          <p className="hint">{t('Come si usa: ritaglia lungo il contorno continuo, piega a metà sulla linea centrale (le due figure si trovano una sopra e una sotto), piega le alette in direzioni opposte per fare la base e incolla le figure dorso contro dorso.')}</p>
         </div>
       </div>
     </Modal>

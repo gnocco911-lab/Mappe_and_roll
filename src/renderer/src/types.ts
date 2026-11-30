@@ -1,3 +1,5 @@
+import { tk } from './i18n'
+
 // Tipi condivisi: descrivono tutto ciò che sta dentro un progetto (mappa).
 // Le coordinate sono SEMPRE espresse in "caselle" (1 casella = 1,5 m = 2,54 cm in stampa).
 
@@ -5,11 +7,11 @@
 export type LayerId = 'terrain' | 'walls' | 'objects' | 'tokens' | 'master'
 export const LAYER_ORDER: LayerId[] = ['terrain', 'walls', 'objects', 'tokens', 'master']
 export const LAYER_NAMES: Record<LayerId, string> = {
-  terrain: 'Terreno',
-  walls: 'Muri',
-  objects: 'Oggetti',
-  tokens: 'Token',
-  master: 'Note del Master'
+  terrain: tk('Terreno'),
+  walls: tk('Muri'),
+  objects: tk('Oggetti'),
+  tokens: tk('Token'),
+  master: tk('Note del Master')
 }
 
 export type GridType = 'square' | 'hex'
@@ -17,13 +19,13 @@ export type GridType = 'square' | 'hex'
 /** Tipi di "bordo" della griglia: muro, porte, finestre... */
 export type WallKind = 'wall' | 'door' | 'locked' | 'secret' | 'window' | 'grate' | 'passage'
 export const WALL_NAMES: Record<WallKind, string> = {
-  wall: 'Muro',
-  door: 'Porta',
-  locked: 'Porta chiusa a chiave',
-  secret: 'Porta segreta',
-  window: 'Finestra',
-  grate: 'Grata',
-  passage: 'Passaggio'
+  wall: tk('Muro'),
+  door: tk('Porta'),
+  locked: tk('Porta chiusa a chiave'),
+  secret: tk('Porta segreta'),
+  window: tk('Finestra'),
+  grate: tk('Grata'),
+  passage: tk('Passaggio')
 }
 
 export interface GridSettings {

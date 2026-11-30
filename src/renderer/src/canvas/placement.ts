@@ -8,6 +8,7 @@ import { useDoc } from '../store/docStore'
 import { useUI, type PlacingRef } from '../store/uiStore'
 import { useLibrary } from '../io/library'
 import { measureText } from './MapScene'
+import { t } from '../i18n'
 
 export const ELEMENT_DRAG_MIME = 'application/x-dnd-element'
 
@@ -15,11 +16,11 @@ export const ELEMENT_DRAG_MIME = 'application/x-dnd-element'
 export function ensureLayerEditable(layer: keyof ReturnType<typeof useDoc.getState>['doc']['layers']): boolean {
   const l = useDoc.getState().doc.layers[layer]
   if (!l.visible) {
-    useUI.getState().showToast(`Il livello "${LAYER_NAMES[layer]}" è nascosto: rendilo visibile per modificarlo.`)
+    useUI.getState().showToast(t('Il livello "{layer}" è nascosto: rendilo visibile per modificarlo.', { layer: t(LAYER_NAMES[layer]) }))
     return false
   }
   if (l.locked) {
-    useUI.getState().showToast(`Il livello "${LAYER_NAMES[layer]}" è bloccato: sbloccalo per modificarlo.`)
+    useUI.getState().showToast(t('Il livello "{layer}" è bloccato: sbloccalo per modificarlo.', { layer: t(LAYER_NAMES[layer]) }))
     return false
   }
   return true
@@ -80,7 +81,7 @@ export function placeAt(p: PlacingRef, x: number, y: number): MapItem | null {
 }
 
 export function makeTextItem(x: number, y: number, layer: ItemLayer): MapItem {
-  const text = layer === 'master' ? 'Nota del Master' : 'Testo'
+  const text = layer === 'master' ? t('Nota del Master') : t('Testo')
   const fontSize = 0.4
   const m = measureText(text, fontSize, false)
   return newItem({ kind: 'text', layer, x, y, w: m.w, h: m.h, text, fontSize })
