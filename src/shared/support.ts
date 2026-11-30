@@ -5,7 +5,10 @@
  * Il tuo link per le donazioni (per esempio "https://paypal.me/tuonome" oppure "https://ko-fi.com/tuonome").
  * Se è vuoto, il pulsante "Sostieni" non viene mostrato.
  */
-export const SUPPORT_URL = ''
+export const SUPPORT_URL = 'https://www.paypal.me/fiume1991'
+
+/** Autore dell'app, proposto anche come autore dei nuovi pacchetti. */
+export const AUTHOR = 'Fiume1991'
 
 /** Siti di donazione che l'app può aprire nel browser (solo questi, per sicurezza). */
 const SUPPORT_HOSTS = ['paypal.me', 'www.paypal.me', 'paypal.com', 'www.paypal.com', 'ko-fi.com', 'www.ko-fi.com', 'buymeacoffee.com', 'www.buymeacoffee.com', 'patreon.com', 'www.patreon.com', 'liberapay.com']

@@ -4,7 +4,7 @@ import { useLibrary, exportLibrary } from '../io/library'
 import { usePackNotice } from '../io/packs'
 import { useUI } from '../store/uiStore'
 import { LIBRARY_FILTER, saveFileAs } from '../io/platform'
-import { SUPPORT_URL, isSupportLink } from '../../../shared/support'
+import { AUTHOR, SUPPORT_URL, isSupportLink } from '../../../shared/support'
 import { Modal } from './Modal'
 import { SupportNote } from './Support'
 
@@ -18,7 +18,7 @@ export function CreatePackDialog() {
   }, [items])
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(cats.map(([c]) => c)))
   const [name, setName] = useState('')
-  const [author, setAuthor] = useState('')
+  const [author, setAuthor] = useState(AUTHOR)
   const [description, setDescription] = useState('')
   const [version, setVersion] = useState('1.0')
   const [supportUrl, setSupportUrl] = useState(SUPPORT_URL)

@@ -45,10 +45,10 @@ describe('libreria personale', () => {
 
 describe('pacchetti di elementi', () => {
   it('conservano nome, autore, descrizione e link di sostegno', () => {
-    const bytes = exportLibrary([asset('p1')], { name: 'Mostri della palude', author: 'Gnocco', description: 'Per l\'avventura nella palude', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
+    const bytes = exportLibrary([asset('p1')], { name: 'Mostri della palude', author: 'Fiume1991', description: 'Per l\'avventura nella palude', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
     const { items, pack } = parsePack(bytes)
     expect(items.length).toBe(1)
-    expect(pack).toMatchObject({ name: 'Mostri della palude', author: 'Gnocco', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
+    expect(pack).toMatchObject({ name: 'Mostri della palude', author: 'Fiume1991', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
   })
   it('i backup senza informazioni restano leggibili', () => {
     expect(parsePack(exportLibrary([asset('b1')])).pack).toBeNull()

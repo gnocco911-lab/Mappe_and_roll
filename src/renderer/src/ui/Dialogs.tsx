@@ -161,7 +161,7 @@ export function AboutDialog() {
         <li>Tutte le texture e gli elementi integrati sono generati dal programma: nessun problema di licenza.</li>
       </ul>
       <SupportNote />
-      <p className="hint">Software libero con licenza MIT. Costruito con Electron, React, Konva, pdf-lib, fflate, zustand e immer (tutti open source con licenza permissiva).</p>
+      <p className="hint">Creato da Fiume1991. Software libero con licenza MIT. Costruito con Electron, React, Konva, pdf-lib, fflate, zustand e immer (tutti open source con licenza permissiva).</p>
     </Modal>
   )
 }
