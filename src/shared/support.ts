@@ -25,3 +25,26 @@ export function isSupportLink(url: string | undefined | null): url is string {
     return false
   }
 }
+
+/** Repository del progetto: le segnalazioni e le idee arrivano qui (GitHub Issues). */
+export const PROJECT_URL = 'https://github.com/gnocco911-lab/Mappe_and_roll'
+
+export type FeedbackKind = 'bug' | 'idea'
+
+/** Link al modulo di segnalazione già compilato con versione e sistema operativo. */
+export function feedbackUrl(kind: FeedbackKind, version: string, system: string): string {
+  const q = new URLSearchParams({ template: kind === 'bug' ? 'segnalazione.yml' : 'idea.yml', versione: version })
+  if (kind === 'bug') q.set('sistema', system)
+  return `${PROJECT_URL}/issues/new?${q.toString()}`
+}
+
+/** true solo per i link ai moduli di segnalazione di questo progetto. */
+export function isFeedbackLink(url: string | undefined | null): url is string {
+  if (!url) return false
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && u.hostname === 'github.com' && u.pathname.toLowerCase() === new URL(`${PROJECT_URL}/issues/new`).pathname.toLowerCase() && !u.username && !u.password
+  } catch {
+    return false
+  }
+}

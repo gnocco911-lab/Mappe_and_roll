@@ -97,3 +97,16 @@ describe('generatori e modelli', () => {
     expect(tex.has('erba')).toBe(true)
   })
 })
+
+import { feedbackUrl, isFeedbackLink } from '../src/shared/support'
+describe('modulo di segnalazione', () => {
+  it('il link è precompilato e riconosciuto come sicuro', () => {
+    const u = feedbackUrl('bug', '1.4.0', 'macOS 12.7.6')
+    expect(u).toContain('/issues/new?template=segnalazione.yml')
+    expect(u).toContain('versione=1.4.0')
+    expect(isFeedbackLink(u)).toBe(true)
+    expect(isFeedbackLink(feedbackUrl('idea', '1.4.0', 'x'))).toBe(true)
+    expect(isFeedbackLink('https://github.com/altro/repo/issues/new')).toBe(false)
+    expect(isFeedbackLink('https://evil.com/gnocco911-lab/Mappe_and_roll/issues/new')).toBe(false)
+  })
+})

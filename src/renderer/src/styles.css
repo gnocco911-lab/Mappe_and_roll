@@ -234,3 +234,5 @@ kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; 
 
 /* selettore della lingua */
 .lang-select { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 6px; margin: 0 4px; font-size: 12px; }
+.feedback-row { display: flex; gap: 8px; margin-top: 14px; }
+.feedback-row .btn.small { margin-top: 0; }

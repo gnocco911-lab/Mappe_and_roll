@@ -5,7 +5,7 @@ import { useDoc } from '../store/docStore'
 import { useUI } from '../store/uiStore'
 import { newDoc } from '../core/defaults'
 import { TEMPLATES } from '../core/templates'
-import { loadDocument, confirmDiscard } from '../actions'
+import { loadDocument, confirmDiscard, runAction } from '../actions'
 import type { GridType } from '../types'
 import { Modal } from './Modal'
 import { ColorInput, NumInput } from './controls'
@@ -162,8 +162,13 @@ export function AboutDialog() {
         <li>{t('Funziona completamente offline: nessun account, nessun abbonamento, nessuna chiamata a servizi online.')}</li>
         <li>{t('Tutte le texture e gli elementi integrati sono generati dal programma: nessun problema di licenza.')}</li>
       </ul>
+      <div className="feedback-row">
+        <button className="btn small" onClick={() => runAction('help.bug')} data-testid="about-bug">🐞 {t('Segnala un problema')}</button>
+        <button className="btn small" onClick={() => runAction('help.idea')} data-testid="about-idea">💡 {t('Suggerisci un\'idea')}</button>
+      </div>
+      <p className="hint">{t('Per segnalare serve un account GitHub gratuito. Scrivi pure in italiano o in inglese.')}</p>
       <SupportNote />
-      <p className="hint">{t('Creato da Fiume1991. Software libero con licenza MIT. Costruito con Electron, React, Konva, pdf-lib, fflate, zustand e immer (tutti open source con licenza permissiva).')}</p>
+      <p className="hint">{t('Versione dell\'app: {v}', { v: __APP_VERSION__ })} · {t('Creato da Fiume1991. Software libero con licenza MIT. Costruito con Electron, React, Konva, pdf-lib, fflate, zustand e immer (tutti open source con licenza permissiva).')}</p>
     </Modal>
   )
 }

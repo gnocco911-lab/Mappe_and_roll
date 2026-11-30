@@ -136,6 +136,9 @@ L'app è e resta **gratuita per tutti**: la donazione è libera e non sblocca nu
 
 **Come impostare il tuo link:** apri il file `src/shared/support.ts`, scrivi il tuo link tra gli apici in `SUPPORT_URL` (per esempio `'https://paypal.me/tuonome'` oppure `'https://ko-fi.com/tuonome'`) e ricrea l'eseguibile. Per sicurezza l'app apre solo link `https://` di PayPal, Ko-fi, Buy Me a Coffee, Patreon, Liberapay o itch.io.
 
+### Segnalare un problema o suggerire un'idea
+Dal menu **Aiuto → Segnala un problema…** o **Suggerisci un'idea…** (oppure dalla finestra *Informazioni*) si apre nel browser un modulo su GitHub, già compilato con la versione dell'app e il sistema operativo. Serve un account GitHub gratuito. Tutte le segnalazioni sono qui: <https://github.com/gnocco911-lab/Mappe_and_roll/issues>
+
 ### Fase 2
 - **Generatore casuale** (pulsante *Genera*): dungeon (stanze, corridoi, porte anche segrete, arredi, trappole, numeri delle stanze), caverne e mappe di viaggio esagonali. Usa il "seme" per ritrovare la stessa mappa; il risultato è annullabile.
 - **Token di carta** (pulsante *Token di carta*): crea un PDF di miniature di carta da ritagliare e piegare, a partire da un token numerato o da una tua immagine. Ogni striscia ha fronte, retro rovesciato e due alette per la base.

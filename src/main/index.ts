@@ -3,7 +3,7 @@
 import { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } from 'electron'
 import { join, basename, extname } from 'node:path'
 import { existsSync, promises as fs } from 'node:fs'
-import { isSupportLink } from '../shared/support'
+import { isFeedbackLink, isSupportLink } from '../shared/support'
 import { menuText, type MenuLang } from '../shared/menuText'
 
 // stesso nome in sviluppo e nell'app installata
@@ -116,6 +116,9 @@ function buildMenu() {
       submenu: [
         m('♥ Dona (l\'app è gratuita)…', 'help.donate'),
         { type: 'separator' },
+        m('Segnala un problema…', 'help.bug'),
+        m('Suggerisci un\'idea…', 'help.idea'),
+        { type: 'separator' },
         {
           label: L('Lingua / Language'),
           submenu: [
@@ -200,6 +203,12 @@ function registerIpc() {
       menuLang = l
       buildMenu()
     }
+  })
+  // apre nel browser il modulo di segnalazione del progetto (solo quello)
+  ipcMain.handle('feedback:open', async (_e, url: string) => {
+    if (!isFeedbackLink(url)) return false
+    await shell.openExternal(url)
+    return true
   })
   // apre nel browser un link per le donazioni (solo siti di donazione conosciuti)
   ipcMain.handle('support:open', async (_e, url: string) => {

@@ -5,6 +5,8 @@ type Filter = { name: string; extensions: string[] }
 
 contextBridge.exposeInMainWorld('api', {
   platform: process.platform,
+  // es. "macOS 12.7.6" o "Windows 10.0.22631": serve per le segnalazioni
+  system: `${process.platform === 'darwin' ? 'macOS' : process.platform === 'win32' ? 'Windows' : 'Linux'} ${process.getSystemVersion()}`,
   version: process.versions.electron,
   saveDialog: (opts: { defaultPath?: string; filters?: Filter[] }) => ipcRenderer.invoke('dialog:save', opts),
   openDialog: (opts: { filters?: Filter[]; multiple?: boolean }) => ipcRenderer.invoke('dialog:open', opts),
@@ -17,6 +19,7 @@ contextBridge.exposeInMainWorld('api', {
   clearRecovery: () => ipcRenderer.invoke('recovery:clear'),
   setTitle: (title: string) => ipcRenderer.send('window:title', title),
   openSupport: (url: string) => ipcRenderer.invoke('support:open', url),
+  openFeedback: (url: string) => ipcRenderer.invoke('feedback:open', url),
   setLanguage: (lang: string) => ipcRenderer.send('app:language', lang),
   onMenu: (cb: (action: string) => void) => {
     const h = (_: unknown, action: string) => cb(action)

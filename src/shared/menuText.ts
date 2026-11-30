@@ -34,7 +34,9 @@ const EN: Record<string, string> = {
   Aiuto: 'Help',
   "♥ Dona (l'app è gratuita)…": '♥ Donate (the app is free)…',
   'Scorciatoie da tastiera': 'Keyboard shortcuts',
-  'Lingua / Language': 'Language / Lingua'
+  'Lingua / Language': 'Language / Lingua',
+  'Segnala un problema…': 'Report a problem…',
+  "Suggerisci un'idea…": 'Suggest an idea…'
 }
 
 export function menuText(lang: MenuLang, s: string): string {

@@ -6,7 +6,7 @@ import { useUI } from './store/uiStore'
 import { askConfirm } from './store/confirmStore'
 import { newDoc } from './core/defaults'
 import { serializeProject, parseProject } from './io/project'
-import { PROJECT_FILTER, api, openSupportLink, pickFiles, saveFileAs, writeFileTo } from './io/platform'
+import { PROJECT_FILTER, api, openFeedback, openSupportLink, pickFiles, saveFileAs, writeFileTo } from './io/platform'
 import { SUPPORT_URL, isSupportLink } from '../../shared/support'
 import { ensureLayerEditable } from './canvas/placement'
 import { measureText } from './canvas/MapScene'
@@ -283,6 +283,8 @@ export const ACTIONS: Record<string, () => void> = {
   'view.snap': () => useUI.getState().toggleSnap(),
   'help.shortcuts': () => useUI.getState().openDialog('shortcuts'),
   'help.about': () => useUI.getState().openDialog('about'),
+  'help.bug': () => { void openFeedback('bug') },
+  'help.idea': () => { void openFeedback('idea') },
   'lang.it': () => useLang.getState().set('it'),
   'lang.en': () => useLang.getState().set('en'),
   'help.donate': () => { if (isSupportLink(SUPPORT_URL)) void openSupportLink(SUPPORT_URL) }

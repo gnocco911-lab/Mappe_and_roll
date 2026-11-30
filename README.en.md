@@ -51,6 +51,9 @@ The app is not digitally signed (signing costs money), so the first time your sy
 - **Projects** in a single `.dndmap` file (images included), autosave, unlimited undo/redo, copy/paste, keyboard shortcuts, templates (empty room, cave, tavern, forest, road, travel map).
 - **Random generator** for dungeons, caves and hex travel maps; **paper minis** to cut out and fold.
 
+## Report a problem or suggest an idea
+From **Help → Report a problem…** or **Suggest an idea…** (or the *About* window) a GitHub form opens in your browser, already filled in with the app version and your operating system. You need a free GitHub account. All reports are here: <https://github.com/gnocco911-lab/Mappe_and_roll/issues>
+
 ## Support the project
 The app is and will stay **free for everyone**: donations are optional and unlock nothing. The **♥ Donate** button opens PayPal in your browser. Thank you!
 

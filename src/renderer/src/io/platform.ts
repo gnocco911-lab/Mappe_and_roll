@@ -14,6 +14,7 @@ export interface FileFilter {
 
 interface ElectronApi {
   platform: string
+  system: string
   version: string
   saveDialog(opts: { defaultPath?: string; filters?: FileFilter[] }): Promise<string | null>
   writeFile(path: string, data: Uint8Array): Promise<void>
@@ -26,6 +27,7 @@ interface ElectronApi {
   clearRecovery(): Promise<void>
   setTitle(title: string): void
   openSupport(url: string): Promise<boolean>
+  openFeedback(url: string): Promise<boolean>
   setLanguage(lang: string): void
   onMenu(cb: (action: string) => void): () => void
   onBeforeClose(cb: () => void): () => void
@@ -124,6 +126,7 @@ export async function pickFolderImages(): Promise<PickedFile[]> {
 }
 
 import { t } from '../i18n'
+import { feedbackUrl, type FeedbackKind } from '../../../shared/support'
 
 export const IMAGE_FILTER: FileFilter = { get name() { return t('Immagini') }, extensions: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'] }
 export const PROJECT_FILTER: FileFilter = { get name() { return t('Mappa (*.dndmap)') }, extensions: ['dndmap'] }
@@ -135,5 +138,14 @@ export const PNG_FILTER: FileFilter = { get name() { return t('Immagine PNG') },
 export async function openSupportLink(url: string): Promise<void> {
   const a = api()
   if (a) await a.openSupport(url)
+  else window.open(url, '_blank', 'noopener')
+}
+
+/** Apre nel browser il modulo per segnalare un problema o suggerire un'idea, già compilato. */
+export async function openFeedback(kind: FeedbackKind): Promise<void> {
+  const a = api()
+  const system = a?.system ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '')
+  const url = feedbackUrl(kind, __APP_VERSION__, system)
+  if (a) await a.openFeedback(url)
   else window.open(url, '_blank', 'noopener')
 }

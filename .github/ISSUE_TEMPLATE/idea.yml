@@ -1,0 +1,26 @@
+name: "💡 Suggerisci un'idea / Suggest an idea"
+description: "Una funzione, un elemento o una texture che vorresti / A feature, element or texture you'd like"
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per l'idea! Scrivi pure in italiano o in inglese.
+        Thanks for the idea! Feel free to write in Italian or English.
+  - type: textarea
+    id: idea
+    attributes:
+      label: "La tua idea / Your idea"
+      description: "Cosa vorresti poter fare? Va bene anche un disegno o un'immagine d'esempio. / What would you like to be able to do? A sketch or example image is welcome."
+    validations:
+      required: true
+  - type: textarea
+    id: perche
+    attributes:
+      label: "Perché ti servirebbe? / Why would it help you?"
+      description: "Per esempio in quale tipo di avventura o di sessione. / For example in which kind of adventure or session."
+  - type: input
+    id: versione
+    attributes:
+      label: "Versione dell'app / App version"
+      placeholder: "1.4.0"

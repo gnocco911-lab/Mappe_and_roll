@@ -1,0 +1,39 @@
+name: "🐞 Segnala un problema / Report a bug"
+description: "Qualcosa non funziona come dovrebbe / Something doesn't work as expected"
+labels: ["problema"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Ogni segnalazione aiuta a migliorare l'app. Scrivi pure in italiano o in inglese.
+        Thank you! Every report helps improve the app. Feel free to write in Italian or English.
+  - type: textarea
+    id: descrizione
+    attributes:
+      label: "Cosa è successo? / What happened?"
+      description: "Descrivi il problema; se puoi allega uno screenshot (trascinalo qui). / Describe the problem; attach a screenshot if you can (drag it here)."
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: "Come riprodurlo / Steps to reproduce"
+      placeholder: |
+        1. Apro la mappa / I open the map…
+        2. Clicco su / I click on…
+        3. …
+  - type: textarea
+    id: atteso
+    attributes:
+      label: "Cosa ti aspettavi? / What did you expect?"
+  - type: input
+    id: versione
+    attributes:
+      label: "Versione dell'app / App version"
+      description: "Menu Aiuto → Informazioni / Help → About"
+      placeholder: "1.4.0"
+  - type: input
+    id: sistema
+    attributes:
+      label: "Sistema / Operating system"
+      placeholder: "Windows 11, macOS 12 Monterey…"
