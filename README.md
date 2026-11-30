@@ -9,6 +9,28 @@ Programma gratuito per **disegnare mappe di battaglia per giochi di ruolo fantas
 
 ---
 
+## Scarica l'app (il modo più semplice)
+
+Vai alla pagina **[Download](https://github.com/gnocco911-lab/Mappe_and_roll/releases/latest)** e scarica il file per il tuo computer:
+
+| Computer | File da scaricare |
+|---|---|
+| **Windows** | `Mappe-and-Roll-…-Windows-Installazione.exe` (installa l'app con collegamento sul desktop) oppure `…-Windows-Portatile.exe` (si avvia senza installare, anche da chiavetta USB) |
+| **Mac** (Intel o chip Apple, macOS 11 o successivo) | `Mappe-and-Roll-…-Mac.dmg`: aprilo e trascina l'app in *Applicazioni* |
+
+Al primo avvio il sistema chiede conferma, perché l'app non è firmata digitalmente (la firma è a pagamento):
+- **Windows:** "Windows ha protetto il PC" → **Ulteriori informazioni → Esegui comunque**.
+- **Mac:** clic destro sull'app → **Apri** → **Apri**.
+
+Non serve installare nient'altro. Le istruzioni qui sotto servono solo a chi vuole modificare il programma o compilarlo da sé.
+
+### Pubblicare una nuova versione (per l'autore)
+1. In `package.json` aumenta il numero `"version"` (per esempio da `1.1.0` a `1.2.0`) e carica la modifica su GitHub.
+2. Su GitHub apri la scheda **Actions** → **Crea versione per Windows e Mac** → **Run workflow**.
+3. Dopo circa 10–15 minuti la nuova versione compare nella pagina Download, con i file per Windows e Mac.
+
+---
+
 ## 1. Installazione passo passo (una volta sola)
 
 Non serve saper programmare: bastano copia-e-incolla di pochi comandi.

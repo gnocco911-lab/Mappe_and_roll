@@ -12,19 +12,27 @@ publish: null
 win:
   target:
     - target: nsis      # installatore
+      arch: [x64]
     - target: portable  # eseguibile singolo, senza installazione
-  artifactName: ${productName}-${version}-${arch}.${ext}
+      arch: [x64]
 nsis:
+  artifactName: Mappe-and-Roll-${version}-Windows-Installazione.${ext}
   oneClick: false
   allowToChangeInstallationDirectory: true
   language: "1040"      # italiano
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Mappe and Roll
+portable:
+  artifactName: Mappe-and-Roll-${version}-Windows-Portatile.${ext}
 mac:
   category: public.app-category.games
   target:
     - target: dmg
       arch: [universal]   # un solo file che funziona sia sui Mac Intel sia su quelli con chip Apple (M1, M2…)
-  artifactName: ${productName}-${version}-mac.${ext}
+  artifactName: Mappe-and-Roll-${version}-Mac.${ext}
   minimumSystemVersion: "11.0"
   identity: null        # nessuna firma a pagamento: al primo avvio serve "Apri" dal menu contestuale
 linux:
   target: [AppImage]
+  artifactName: Mappe-and-Roll-${version}-Linux.${ext}
