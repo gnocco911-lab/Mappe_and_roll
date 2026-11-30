@@ -79,6 +79,7 @@ export function NewMapDialog() {
           </>
         )}
       </div>
+      <SupportNote />
     </Modal>
   )
 }

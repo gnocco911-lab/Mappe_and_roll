@@ -216,12 +216,14 @@ kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; 
 
 @media (max-width: 1280px) {
   .top-btn span { display: none; }
-  .top-btn.accent span { display: inline; }
+  .top-btn.accent span, .top-btn.donate span { display: inline; }
 }
 
 /* sostegno al progetto */
-.top-btn.support { color: #ff8a8a; }
-.top-btn.support:hover { background: #3a2a2e; }
+.top-btn.donate { background: #c74b5a; color: #fff; font-weight: 600; margin: 0 4px; }
+.top-btn.donate:hover { background: #d95c6b !important; }
+.status-donate { background: transparent; border: 0; color: #ff9aa5; font: inherit; display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; cursor: pointer; }
+.status-donate:hover { color: #ffc2c9; text-decoration: underline; }
 .support-note { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; background: #2e2529; border: 1px solid #5a3a42; border-radius: 6px; color: #ffd0d0; }
 .support-note span { flex: 1; line-height: 1.4; }
 .support-note .btn.small { margin-top: 0; }

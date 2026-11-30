@@ -1,5 +1,7 @@
 # Mappe and Roll
 
+[**⬇️ Scarica per Windows e Mac**](https://github.com/gnocco911-lab/Mappe_and_roll/releases/latest) · [**♥ Dona con PayPal**](https://www.paypal.me/fiume1991) (l'app è gratuita; la donazione è libera)
+
 Programma gratuito per **disegnare mappe di battaglia per giochi di ruolo fantasy** (compatibile con la 5ª edizione) e **stamparle in scala reale**, per usarle al tavolo con le miniature.
 
 - **1 casella = 1,5 m (5 ft) = 2,54 cm in stampa**, la scala giusta per miniature da 25–28 mm.
@@ -25,9 +27,8 @@ Al primo avvio il sistema chiede conferma, perché l'app non è firmata digitalm
 Non serve installare nient'altro. Le istruzioni qui sotto servono solo a chi vuole modificare il programma o compilarlo da sé.
 
 ### Pubblicare una nuova versione (per l'autore)
-1. In `package.json` aumenta il numero `"version"` (per esempio da `1.1.0` a `1.2.0`) e carica la modifica su GitHub.
-2. Su GitHub apri la scheda **Actions** → **Crea versione per Windows e Mac** → **Run workflow**.
-3. Dopo circa 10–15 minuti la nuova versione compare nella pagina Download, con i file per Windows e Mac.
+1. In `package.json` aumenta il numero `"version"` (per esempio da `1.2.0` a `1.3.0`) e carica la modifica su GitHub.
+2. GitHub compila da solo: dopo circa 10–15 minuti la nuova versione compare nella pagina Download, con i file per Windows e Mac. (Si può anche avviare a mano: scheda **Actions** → **Crea versione per Windows e Mac** → **Run workflow**.)
 
 ---
 

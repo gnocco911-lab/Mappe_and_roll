@@ -110,7 +110,7 @@ function buildMenu() {
     },
     {
       label: 'Aiuto',
-      submenu: [m('Scorciatoie da tastiera', 'help.shortcuts'), m('Informazioni', 'help.about')]
+      submenu: [m('♥ Dona (l\'app è gratuita)…', 'help.donate'), { type: 'separator' }, m('Scorciatoie da tastiera', 'help.shortcuts'), m('Informazioni', 'help.about')]
     }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))

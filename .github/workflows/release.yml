@@ -1,19 +1,43 @@
 # Crea gli eseguibili per Windows e Mac sui computer di GitHub e li pubblica nella pagina "Releases".
 # Si avvia da GitHub: scheda Actions → "Crea versione per Windows e Mac" → Run workflow.
-# (Parte anche da solo quando si pubblica un tag che inizia con "v", per esempio v1.2.0.)
+# Parte anche da solo quando su main cambia il numero "version" in package.json (o con un tag v1.2.0).
 name: Crea versione per Windows e Mac
 
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    # parte da solo quando cambia package.json, ma solo se il numero di versione è nuovo
+    branches: [main]
+    paths: ['package.json']
 
 permissions:
   contents: write
 
 jobs:
+  check:
+    name: Controlla se la versione è nuova
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.c.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
+            echo "La versione $v esiste già: niente da fare."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Compila (${{ matrix.name }})
+    needs: check
+    if: needs.check.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:

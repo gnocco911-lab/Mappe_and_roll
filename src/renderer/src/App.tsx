@@ -15,7 +15,7 @@ import { ExportDialog } from './ui/ExportDialog'
 import { GeneratorDialog } from './ui/GeneratorDialog'
 import { PaperTokenDialog } from './ui/PaperTokenDialog'
 import { CreatePackDialog, PackImportedDialog } from './ui/PackDialogs'
-import { SupportButton } from './ui/Support'
+import { SupportButton, SupportStatusLink } from './ui/Support'
 import { importPackBytes } from './io/packs'
 import { Icon } from './ui/Icons'
 import { autosave, confirmDiscard, openProjectBytes, redo, runAction, undo } from './actions'
@@ -73,6 +73,7 @@ function StatusBar() {
       <span className="grow" />
       {sel > 0 && <span>{sel} selezionat{sel === 1 ? 'o' : 'i'}</span>}
       <span>{past} passi annullabili</span>
+      <SupportStatusLink />
     </div>
   )
 }
