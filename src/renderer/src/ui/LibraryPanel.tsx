@@ -16,7 +16,7 @@ import { t, tk } from '../i18n'
 
 export const DEFAULT_USER_CATEGORIES = [tk('Mostri'), tk('Personaggi'), tk('Arredi'), tk('Dungeon'), tk('Natura'), tk('Oggetti'), tk('Altro')]
 
-function BuiltinTile({ def }: { def: ElementDef }) {
+export function BuiltinTile({ def }: { def: ElementDef }) {
   const placing = useUI((s) => s.placing)
   const setPlacing = useUI((s) => s.setPlacing)
   const active = placing?.kind === 'builtin' && placing.ref === def.id

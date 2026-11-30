@@ -27,8 +27,8 @@ The app is not digitally signed (signing costs money), so the first time your sy
 
 1. **New** → pick a template (e.g. *Tavern*) or *Blank map* and set the size in squares (e.g. 30 × 20).
 2. **Floors:** in the *Terrain* panel choose a texture (stone, wood, grass…) and use Brush, Bucket, Rectangle or Polygon from the left toolbar.
-3. **Walls:** *Wall* tool (W): drag along the grid. With *Room* (Q) drag diagonally to get all four walls. Then use the **Bucket** inside the room: the fill stops at walls.
-4. **Doors and windows:** *Doors* tool (D), pick the type (door, locked, **secret**, window, bars, opening) and click on a wall.
+3. **Walls:** open the **Walls & doors** tab (on the left, next to Terrain) and pick *Wall*: drag along the grid. With *Room* (Q) drag diagonally to get all four walls. Then use the **Bucket** inside the room: the fill stops at walls.
+4. **Doors and windows:** in the same **Walls & doors** tab pick the type (door, locked, **secret**, window, bars, opening) and click on a wall. Stairs, trapdoors and bridges are there too.
 5. **Furniture:** *Library* tab: click an element and then the map (or drag it). Select it to move, rotate, resize, flip, recolor, duplicate or lock it.
 6. **For the GM:** traps, GM notes (tool *M*) and secret doors only appear in the GM version.
 7. **Export / Print:** choose *Real-scale PDF on multiple sheets*, press **Print preview** to check, then **Export…**.

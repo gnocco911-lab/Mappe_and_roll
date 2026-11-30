@@ -7,6 +7,7 @@ import { Toolbar } from './ui/Toolbar'
 import { OptionsBar } from './ui/OptionsBar'
 import { TerrainPanel } from './ui/TerrainPanel'
 import { LibraryPanel } from './ui/LibraryPanel'
+import { WallsPanel } from './ui/WallsPanel'
 import { LayersPanel } from './ui/LayersPanel'
 import { PropertiesPanel } from './ui/PropertiesPanel'
 import { AboutDialog, ConfirmHost, MapSettingsDialog, NewMapDialog, ShortcutsDialog } from './ui/Dialogs'
@@ -88,7 +89,7 @@ export default function App() {
   const dialog = useUI((s) => s.dialog)
   const toast = useUI((s) => s.toast)
   const tool = useUI((s) => s.tool)
-  const [leftTab, setLeftTab] = useState<'terrain' | 'library'>('terrain')
+  const [leftTab, setLeftTab] = useState<'terrain' | 'walls' | 'library'>('terrain')
   const [dropping, setDropping] = useState(false)
   const doc = useDoc((s) => s.doc)
   const dirty = useDoc((s) => s.dirty)
@@ -179,7 +180,11 @@ export default function App() {
   }, [])
 
   // quando si sceglie un elemento della libreria passa alla scheda giusta
-  useEffect(() => { if (tool === 'place') setLeftTab('library') }, [tool])
+  useEffect(() => {
+    if (tool === 'place') setLeftTab((cur) => (cur === 'walls' ? cur : 'library'))
+    else if (['wallLine', 'wallRect', 'wallErase', 'opening'].includes(tool)) setLeftTab('walls')
+    else if (['brush', 'bucket', 'rect', 'poly', 'floorErase'].includes(tool)) setLeftTab('terrain')
+  }, [tool])
 
   return (
     <div className="app">
@@ -189,9 +194,10 @@ export default function App() {
         <aside className="side left">
           <div className="tabs big">
             <button className={leftTab === 'terrain' ? 'active' : ''} onClick={() => setLeftTab('terrain')} data-testid="tab-terrain">{t('Terreno')}</button>
+            <button className={leftTab === 'walls' ? 'active' : ''} onClick={() => setLeftTab('walls')} data-testid="tab-walls">{t('Muri e porte')}</button>
             <button className={leftTab === 'library' ? 'active' : ''} onClick={() => setLeftTab('library')} data-testid="tab-library">{t('Libreria')}</button>
           </div>
-          {leftTab === 'terrain' ? <TerrainPanel /> : <LibraryPanel />}
+          {leftTab === 'terrain' ? <TerrainPanel /> : leftTab === 'walls' ? <WallsPanel /> : <LibraryPanel />}
         </aside>
         <section className="center">
           <OptionsBar />

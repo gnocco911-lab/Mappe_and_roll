@@ -220,6 +220,30 @@ function drawWalls(g: CanvasRenderingContext2D, grid: Grid, walls: Record<string
   }
 }
 
+const previewCache = new Map<string, string>()
+
+/** Anteprima (data URL) di un tipo di muro/porta: un tratto di muro orizzontale con l'apertura al centro. */
+export function wallKindPreview(kind: WallKind, width = 150, height = 44): string {
+  const key = `${kind}:${width}x${height}`
+  const hit = previewCache.get(key)
+  if (hit) return hit
+  const c = document.createElement('canvas')
+  c.width = width * 2
+  c.height = height * 2
+  const g = c.getContext('2d')!
+  const grid = getGrid('square', 3, 2)
+  const k = c.width / (3 * CELL)
+  g.scale(k, k)
+  g.translate(0, -CELL + c.height / k / 2)
+  g.fillStyle = getTexturePattern(g, 'pietra')
+  g.fillRect(0, 0, 3 * CELL, 2 * CELL)
+  const walls: Record<string, WallKind> = { 'S:0,0': 'wall', 'S:1,0': kind, 'S:2,0': 'wall' }
+  drawWalls(g, grid, walls, 'master', 'color')
+  const url = c.toDataURL('image/png')
+  previewCache.set(key, url)
+  return url
+}
+
 export const WallsShape = memo(function WallsShape({ doc, view, ink }: { doc: MapDoc; view: ViewMode; ink: InkMode }) {
   const grid = getGrid(doc.gridType, doc.cols, doc.rows)
   const sceneFunc = useCallback((ctx: Konva.Context) => drawWalls(raw(ctx), grid, doc.walls, view, ink), [grid, doc.walls, view, ink])

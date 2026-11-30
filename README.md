@@ -89,8 +89,8 @@ Note importanti:
 
 1. **Nuova** → scegli un modello (per esempio *Taverna*) oppure *Mappa vuota* e indica la dimensione in caselle (es. 30 × 20).
 2. **Pavimenti:** nel pannello *Terreno* scegli una texture (pietra, legno, erba…) e usa Pennello, Secchiello, Rettangolo o Poligono dalla barra a sinistra.
-3. **Muri:** strumento *Muro* (W): trascina lungo la griglia. Con *Stanza* (Q) trascini in diagonale e ottieni i quattro muri. Poi usa il **Secchiello** dentro la stanza: il riempimento si ferma ai muri.
-4. **Porte e finestre:** strumento *Porte* (D), scegli il tipo (porta, chiusa a chiave, **segreta**, finestra, grata, passaggio) e clicca su un muro.
+3. **Muri:** apri la scheda **Muri e porte** (a sinistra, accanto a Terreno) e scegli *Muro*: trascina lungo la griglia. Con *Stanza* (Q) trascini in diagonale e ottieni i quattro muri. Poi usa il **Secchiello** dentro la stanza: il riempimento si ferma ai muri.
+4. **Porte e finestre:** nella stessa scheda **Muri e porte** scegli il tipo (porta, chiusa a chiave, **segreta**, finestra, grata, passaggio) e clicca su un muro. Lì trovi anche **scale, botole e ponti**.
 5. **Arredi:** scheda *Libreria*: clicca un elemento e poi sulla mappa (o trascinalo). Seleziona per spostare, ruotare, ridimensionare, ribaltare, ricolorare, duplicare o bloccare.
 6. **Per il Master:** trappole, note del Master (strumento *M*) e porte segrete sono visibili solo nella versione Master.
 7. **Esporta / Stampa:** scegli *PDF in scala reale su più fogli*, premi **Anteprima di stampa** per controllare e poi **Esporta…**.
