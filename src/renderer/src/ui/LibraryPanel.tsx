@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES, ELEMENTS, getElementThumb, type ElementDef } from '../elements/registry'
 import { useUI } from '../store/uiStore'
 import { useDoc } from '../store/docStore'
-import { useLibrary, exportLibrary, parseLibrary } from '../io/library'
+import { useLibrary, exportLibrary } from '../io/library'
+import { importPackFromDialog } from '../io/packs'
 import { getAssetCanvas } from '../canvas/imageCache'
 import { ELEMENT_DRAG_MIME } from '../canvas/placement'
 import { editAsset, importFolderFromDialog, importImagesFromDialog } from '../io/importFlow'
-import { LIBRARY_FILTER, pickFiles, saveFileAs } from '../io/platform'
+import { LIBRARY_FILTER, saveFileAs } from '../io/platform'
 import { askConfirm } from '../store/confirmStore'
 import type { CustomAsset } from '../types'
 import { Icon } from './Icons'
@@ -91,7 +92,6 @@ export function LibraryPanel() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string>('Tutte')
   const userItems = useLibrary((s) => s.items)
-  const save = useLibrary((s) => s.save)
   const showToast = useUI((s) => s.showToast)
 
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -115,16 +115,8 @@ export function LibraryPanel() {
     if (path) showToast('Libreria esportata')
   }
   const doImport = async () => {
-    const f = (await pickFiles([LIBRARY_FILTER], false))[0]
-    if (!f) return
-    try {
-      const items = parseLibrary(f.data)
-      for (const a of items) await save(a)
-      showToast(`Importati ${items.length} elementi nella libreria`)
-      setTab('user')
-    } catch (e) {
-      showToast('Libreria non valida: ' + (e as Error).message)
-    }
+    await importPackFromDialog()
+    setTab('user')
   }
 
   return (
@@ -146,9 +138,10 @@ export function LibraryPanel() {
         <div className="lib-actions">
           <button onClick={() => importImagesFromDialog(cat === 'Tutte' ? undefined : cat)} data-testid="btn-import-images"><Icon name="image" size={15} /> Importa immagini…</button>
           <button onClick={() => importFolderFromDialog(cat === 'Tutte' ? undefined : cat)}><Icon name="folder" size={15} /> Importa cartella…</button>
-          <button onClick={doExport}><Icon name="export" size={15} /> Esporta libreria</button>
-          <button onClick={doImport}><Icon name="open" size={15} /> Importa libreria</button>
-          <p className="hint">Puoi anche trascinare immagini (o intere cartelle) dentro la finestra.</p>
+          <button onClick={() => useUI.getState().openDialog('createPack')} data-testid="btn-create-pack"><Icon name="package" size={15} /> Crea pacchetto…</button>
+          <button onClick={doImport} data-testid="btn-import-pack"><Icon name="open" size={15} /> Importa pacchetto…</button>
+          <button onClick={doExport} title="Copia di sicurezza di tutta la libreria personale"><Icon name="export" size={15} /> Backup libreria</button>
+          <p className="hint">Puoi anche trascinare nella finestra immagini, intere cartelle o pacchetti <b>.dndlib</b>.</p>
         </div>
       )}
       <div className="lib-grid">

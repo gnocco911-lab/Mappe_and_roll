@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseProject, serializeProject } from '../src/renderer/src/io/project'
-import { exportLibrary, parseLibrary } from '../src/renderer/src/io/library'
+import { exportLibrary, parseLibrary, parsePack } from '../src/renderer/src/io/library'
+import { isSupportLink } from '../src/shared/support'
 import { newDoc, newItem } from '../src/renderer/src/core/defaults'
 import { generateMap, DEFAULT_GENERATOR } from '../src/renderer/src/core/generate'
 import { TEMPLATES } from '../src/renderer/src/core/templates'
@@ -39,6 +40,32 @@ describe('libreria personale', () => {
     expect(lib.length).toBe(2)
     expect(lib[0]).toMatchObject({ id: 'x1', name: 'Goblin', category: 'Mostri', tags: ['a', 'b'], wCells: 1.5 })
     expect(lib[0].dataUrl).toBe(PNG)
+  })
+})
+
+describe('pacchetti di elementi', () => {
+  it('conservano nome, autore, descrizione e link di sostegno', () => {
+    const bytes = exportLibrary([asset('p1')], { name: 'Mostri della palude', author: 'Gnocco', description: 'Per l\'avventura nella palude', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
+    const { items, pack } = parsePack(bytes)
+    expect(items.length).toBe(1)
+    expect(pack).toMatchObject({ name: 'Mostri della palude', author: 'Gnocco', version: '1.2', supportUrl: 'https://paypal.me/esempio' })
+  })
+  it('i backup senza informazioni restano leggibili', () => {
+    expect(parsePack(exportLibrary([asset('b1')])).pack).toBeNull()
+  })
+})
+
+describe('link per le donazioni', () => {
+  it('accetta solo link https di siti di donazione conosciuti', () => {
+    expect(isSupportLink('https://paypal.me/nome')).toBe(true)
+    expect(isSupportLink('https://www.paypal.com/donate/?hosted_button_id=X')).toBe(true)
+    expect(isSupportLink('https://ko-fi.com/nome')).toBe(true)
+    expect(isSupportLink('https://nome.itch.io/mappe')).toBe(true)
+    expect(isSupportLink('http://paypal.me/nome')).toBe(false)
+    expect(isSupportLink('https://paypal.me.truffa.com/x')).toBe(false)
+    expect(isSupportLink('https://user:pw@paypal.me/x')).toBe(false)
+    expect(isSupportLink('javascript:alert(1)')).toBe(false)
+    expect(isSupportLink('')).toBe(false)
   })
 })
 

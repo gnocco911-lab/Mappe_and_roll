@@ -9,6 +9,7 @@ import { loadDocument, confirmDiscard } from '../actions'
 import type { GridType } from '../types'
 import { Modal } from './Modal'
 import { ColorInput, NumInput } from './controls'
+import { SupportNote } from './Support'
 
 export function ConfirmHost() {
   const req = useConfirm((s) => s.req)
@@ -152,13 +153,14 @@ export function ShortcutsDialog() {
 export function AboutDialog() {
   const close = () => useUI.getState().openDialog(null)
   return (
-    <Modal title="Mappe di Battaglia D&D" onClose={close} width={520} footer={<button className="btn primary" onClick={close}>Chiudi</button>}>
-      <p>Editor di mappe tattiche per Dungeons &amp; Dragons 5e, da stampare in scala reale e usare al tavolo con le miniature.</p>
+    <Modal title="Mappe and Roll" onClose={close} width={520} footer={<button className="btn primary" onClick={close}>Chiudi</button>}>
+      <p>Editor gratuito di mappe tattiche per giochi di ruolo fantasy (compatibile con la 5ª edizione), da stampare in scala reale e usare al tavolo con le miniature.</p>
       <ul className="plain">
         <li>1 casella = 1,5 m (5 ft) = 2,54 cm in stampa.</li>
         <li>Funziona completamente offline: nessun account, nessun abbonamento, nessuna chiamata a servizi online.</li>
         <li>Tutte le texture e gli elementi integrati sono generati dal programma: nessun problema di licenza.</li>
       </ul>
+      <SupportNote />
       <p className="hint">Software libero con licenza MIT. Costruito con Electron, React, Konva, pdf-lib, fflate, zustand e immer (tutti open source con licenza permissiva).</p>
     </Modal>
   )

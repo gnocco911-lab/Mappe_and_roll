@@ -1,11 +1,18 @@
 // Processo principale di Electron: crea la finestra, il menu in italiano e gestisce i file su disco.
 // L'applicazione non effettua nessuna connessione di rete: tutto è locale.
-import { app, BrowserWindow, Menu, dialog, ipcMain, session } from 'electron'
+import { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } from 'electron'
 import { join, basename, extname } from 'node:path'
-import { promises as fs } from 'node:fs'
+import { existsSync, promises as fs } from 'node:fs'
+import { isSupportLink } from '../shared/support'
 
-// stesso nome in sviluppo e nell'app installata: così la libreria personale e i recuperi si ritrovano
-app.setName('Mappe di Battaglia D&D')
+// stesso nome in sviluppo e nell'app installata
+app.setName('Mappe and Roll')
+// i dati (libreria personale, recuperi) restano nella cartella usata dalle versioni precedenti, se esiste
+{
+  const appData = app.getPath('appData')
+  const legacy = join(appData, 'Mappe di Battaglia D&D')
+  app.setPath('userData', existsSync(legacy) ? legacy : join(appData, 'Mappe and Roll'))
+}
 
 const isMac = process.platform === 'darwin'
 let win: BrowserWindow | null = null
@@ -25,7 +32,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 640,
     backgroundColor: '#1d2026',
-    title: 'Mappe di Battaglia D&D',
+    title: 'Mappe and Roll',
     show: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -170,6 +177,12 @@ function registerIpc() {
   ipcMain.handle('recovery:clear', async () => { try { await fs.unlink(recoveryPath()) } catch { /* niente da cancellare */ } })
 
   ipcMain.on('window:title', (_e, title: string) => win?.setTitle(title))
+  // apre nel browser un link per le donazioni (solo siti di donazione conosciuti)
+  ipcMain.handle('support:open', async (_e, url: string) => {
+    if (!isSupportLink(url)) return false
+    await shell.openExternal(url)
+    return true
+  })
   ipcMain.on('app:close-now', () => {
     forceClose = true
     win?.close()

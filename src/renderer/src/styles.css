@@ -218,3 +218,14 @@ kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; 
   .top-btn span { display: none; }
   .top-btn.accent span { display: inline; }
 }
+
+/* sostegno al progetto */
+.top-btn.support { color: #ff8a8a; }
+.top-btn.support:hover { background: #3a2a2e; }
+.support-note { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; background: #2e2529; border: 1px solid #5a3a42; border-radius: 6px; color: #ffd0d0; }
+.support-note span { flex: 1; line-height: 1.4; }
+.support-note .btn.small { margin-top: 0; }
+.btn.support { background: #c74b5a; border-color: #c74b5a; color: #fff; font-weight: 600; }
+.pack-info { background: var(--bg); border-radius: 6px; padding: 8px 12px; line-height: 1.6; }
+.pack-desc { white-space: pre-wrap; margin: 6px 0; }
+.hint.warn { color: #ffb36b; }

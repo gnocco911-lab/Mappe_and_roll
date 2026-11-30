@@ -1,6 +1,6 @@
 # Configurazione per creare l'eseguibile (electron-builder).
-appId: it.dnd.battlemap
-productName: Mappe di Battaglia D&D
+appId: it.mappeandroll.app
+productName: Mappe and Roll
 directories:
   output: dist
   buildResources: resources

@@ -80,11 +80,24 @@ export const useLibrary = create<LibState>((set, get) => ({
   }
 }))
 
-// ----------------------------------------------------------- esporta / importa
+// ----------------------------------------------------------- esporta / importa (pacchetti)
 
 interface LibMeta extends Omit<CustomAsset, 'dataUrl'> { file: string }
 
-export function exportLibrary(items: CustomAsset[]): Uint8Array {
+/** Informazioni di un pacchetto di elementi da condividere. */
+export interface PackInfo {
+  name: string
+  author: string
+  description: string
+  version: string
+  /** link per sostenere l'autore (solo siti di donazione conosciuti) */
+  supportUrl?: string
+}
+
+const clip = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+/** Crea un file .dndlib: una raccolta di elementi, con le informazioni del pacchetto se indicate. */
+export function exportLibrary(items: CustomAsset[], pack?: PackInfo): Uint8Array {
   const files: Record<string, Uint8Array> = {}
   const metas: LibMeta[] = []
   for (const a of items) {
@@ -94,16 +107,17 @@ export function exportLibrary(items: CustomAsset[]): Uint8Array {
     const { dataUrl: _d, ...rest } = a
     metas.push({ ...rest, file })
   }
-  files['library.json'] = strToU8(JSON.stringify({ format: 'dnd-battlemap-library', version: 1, items: metas }))
+  files['library.json'] = strToU8(JSON.stringify({ format: 'dnd-battlemap-library', version: 1, pack: pack ?? null, items: metas }))
   return zipSync(files, { level: 6 })
 }
 
-export function parseLibrary(bytes: Uint8Array): CustomAsset[] {
+/** Legge un file .dndlib: elementi e (se presenti) informazioni del pacchetto. */
+export function parsePack(bytes: Uint8Array): { items: CustomAsset[]; pack: PackInfo | null } {
   const files = unzipSync(bytes)
   const lj = files['library.json']
   if (!lj) throw new Error('File non valido: manca library.json')
   const data = JSON.parse(strFromU8(lj))
-  if (data.format !== 'dnd-battlemap-library') throw new Error('Questo file non è una libreria di questa applicazione.')
+  if (data.format !== 'dnd-battlemap-library') throw new Error('Questo file non è un pacchetto di questa applicazione.')
   const out: CustomAsset[] = []
   for (const m of data.items as LibMeta[]) {
     const f = files[m.file]
@@ -111,5 +125,19 @@ export function parseLibrary(bytes: Uint8Array): CustomAsset[] {
     const { file: _f, ...rest } = m
     out.push({ ...(rest as Omit<CustomAsset, 'dataUrl'>), dataUrl: bytesToDataUrl(f, m.mime) })
   }
-  return out
+  const p = data.pack
+  const pack: PackInfo | null = p && typeof p === 'object'
+    ? {
+        name: clip(p.name, 80) || 'Pacchetto senza nome',
+        author: clip(p.author, 80),
+        description: clip(p.description, 600),
+        version: clip(p.version, 20),
+        supportUrl: clip(p.supportUrl, 300) || undefined
+      }
+    : null
+  return { items: out, pack }
+}
+
+export function parseLibrary(bytes: Uint8Array): CustomAsset[] {
+  return parsePack(bytes).items
 }

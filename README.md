@@ -1,6 +1,6 @@
-# Mappe di Battaglia D&D
+# Mappe and Roll
 
-Programma gratuito per **disegnare mappe di battaglia per Dungeons & Dragons 5e** e **stamparle in scala reale**, per usarle al tavolo con le miniature.
+Programma gratuito per **disegnare mappe di battaglia per giochi di ruolo fantasy** (compatibile con la 5ª edizione) e **stamparle in scala reale**, per usarle al tavolo con le miniature.
 
 - **1 casella = 1,5 m (5 ft) = 2,54 cm in stampa**, la scala giusta per miniature da 25–28 mm.
 - Funziona **completamente offline**: nessun account, nessun abbonamento, nessuna connessione a internet (l'app blocca anche per sicurezza qualsiasi richiesta di rete).
@@ -20,8 +20,8 @@ Node.js è lo strumento (gratuito) che serve per avviare e "costruire" il progra
 2. Installa con tutte le opzioni predefinite (Avanti, Avanti, Fine).
 
 ### Passo 2 – Apri il terminale nella cartella del progetto
-- **Windows:** apri la cartella `dnd-battlemap` in Esplora file, clicca sulla barra dell'indirizzo, scrivi `powershell` e premi Invio.
-- **macOS:** apri l'app *Terminale*, scrivi `cd ` (con lo spazio finale), trascina dentro la cartella `dnd-battlemap` e premi Invio.
+- **Windows:** apri la cartella del progetto in Esplora file (scaricata da GitHub si chiama `Mappe_and_roll-main`), clicca sulla barra dell'indirizzo, scrivi `powershell` e premi Invio.
+- **macOS:** apri l'app *Terminale*, scrivi `cd ` (con lo spazio finale), trascina dentro la cartella del progetto (`Mappe_and_roll-main`) e premi Invio.
 
 ### Passo 3 – Installa le componenti del programma
 Nel terminale scrivi e premi Invio:
@@ -40,7 +40,7 @@ Ci vogliono alcuni minuti e serve internet **solo questa volta**. Alla fine comp
 npm run dev
 ```
 
-Si apre la finestra di "Mappe di Battaglia D&D". Per chiuderla usa la **X** della finestra; nel terminale premi `Ctrl+C`.
+Si apre la finestra di "Mappe and Roll". Per chiuderla usa la **X** della finestra; nel terminale premi `Ctrl+C`.
 
 ## 3. Creare l'eseguibile (da usare senza terminale)
 
@@ -95,7 +95,8 @@ Arredi, Dungeon, Natura, Luci, Trappole, Segnalini (token numerati e colorati, i
 - **Importa** PNG, JPG, WebP o SVG: pulsante *Importa immagini…*, oppure **trascinale nella finestra**; con *Importa cartella…* (o trascinando una cartella) le importi tutte insieme. Puoi anche incollare un'immagine dagli appunti (Ctrl+V).
 - Per ogni immagine: **nome, categoria, tag**, **dimensione in caselle** (es. 2×2 per una creatura Grande) e, se lo sfondo non è trasparente, **"Rendi trasparente un colore"** (clicca sull'anteprima per scegliere il colore, regola la tolleranza; "solo lo sfondo collegato ai bordi" evita di bucare l'interno della figura).
 - Le immagini finiscono nella **tua libreria** (con ricerca per nome/tag/categoria), che resta salvata sul computer.
-- **Backup e condivisione:** *Esporta libreria* crea un file `.dndlib`; *Importa libreria* lo carica su un altro computer.
+- **Backup:** *Backup libreria* salva tutta la libreria personale in un file `.dndlib`; *Importa pacchetto…* la ricarica, anche su un altro computer.
+- **Pacchetti da condividere:** *Crea pacchetto…* raccoglie le categorie che scegli in un file `.dndlib` con nome, autore, descrizione e (facoltativo) il tuo link per le donazioni. Chi lo importa (pulsante *Importa pacchetto…* o trascinandolo nella finestra) trova gli elementi nella sua libreria e vede l'invito a sostenerti. Condividi solo immagini create da te o che hai il diritto di distribuire.
 - Le immagini usate in una mappa sono **salvate dentro il file della mappa**.
 
 ### Livelli
@@ -106,6 +107,11 @@ Terreno, Muri, Oggetti, Token, Note del Master: ognuno si può **nascondere** e 
 - **Salvataggio automatico** ogni 20 secondi: se la mappa ha già un file viene aggiornato quel file; se non è mai stata salvata, viene tenuta una copia di recupero che il programma ti propone di ripristinare al riavvio.
 - **Annulla / Ripeti illimitati**, copia, taglia, incolla, duplica.
 - **Modelli:** stanza vuota, caverna, taverna, foresta, strada, mappa di viaggio.
+
+### Sostenere il progetto (donazioni)
+L'app è e resta **gratuita per tutti**: la donazione è libera e non sblocca nulla. Il pulsante **♥ Sostieni** in alto (e l'invito dopo ogni esportazione) apre il link per le donazioni nel browser. Compare solo se il link è impostato.
+
+**Come impostare il tuo link:** apri il file `src/shared/support.ts`, scrivi il tuo link tra gli apici in `SUPPORT_URL` (per esempio `'https://paypal.me/tuonome'` oppure `'https://ko-fi.com/tuonome'`) e ricrea l'eseguibile. Per sicurezza l'app apre solo link `https://` di PayPal, Ko-fi, Buy Me a Coffee, Patreon, Liberapay o itch.io.
 
 ### Fase 2
 - **Generatore casuale** (pulsante *Genera*): dungeon (stanze, corridoi, porte anche segrete, arredi, trappole, numeri delle stanze), caverne e mappe di viaggio esagonali. Usa il "seme" per ritrovare la stessa mappa; il risultato è annullabile.
@@ -145,18 +151,19 @@ L'elenco completo è anche nel menu *Aiuto → Scorciatoie da tastiera*.
 - **Errori durante `npm install`:** controlla di essere connesso a internet e di essere nella cartella giusta (quella che contiene `package.json`).
 - **Il PDF stampato è troppo piccolo/grande:** nella finestra di stampa scegli "Dimensione reale / 100 %" invece di "Adatta".
 - **Mappe molto grandi (oltre 100×100 caselle):** il disegno a schermo può rallentare; l'esportazione PNG a 300 DPI riduce da sola la risoluzione se la mappa è enorme, per non esaurire la memoria.
-- **Dove sono i dati?** La libreria personale e le copie di recupero sono nella cartella dati dell'app (Windows: `%APPDATA%\Mappe di Battaglia D&D`, macOS: `~/Library/Application Support/Mappe di Battaglia D&D`).
+- **Dove sono i dati?** La libreria personale e le copie di recupero sono nella cartella dati dell'app (Windows: `%APPDATA%\Mappe and Roll`, macOS: `~/Library/Application Support/Mappe and Roll`; se hai usato una versione precedente, i dati restano nella vecchia cartella `Mappe di Battaglia D&D` e l'app continua a usarla).
 
 ---
 
 ## 8. Per chi vuole guardare dentro (sviluppo)
 
 ```
-dnd-battlemap/
+Mappe_and_roll/
 ├─ package.json · electron.vite.config.ts · electron-builder.yml · tsconfig.json
 ├─ resources/icon.png                    icona dell'app
 ├─ src/main/index.ts                     processo Electron: finestra, menu in italiano, file su disco, blocco della rete
 ├─ src/preload/index.ts                  ponte sicuro tra interfaccia e sistema
+├─ src/shared/support.ts                 il tuo link per le donazioni (SUPPORT_URL)
 ├─ src/renderer/src/
 │  ├─ core/        griglia quadrata/esagonale, pavimenti, texture procedurali, modelli, generatori
 │  ├─ elements/    libreria vettoriale integrata (arredi, dungeon, natura, luci, trappole, segnalini, viaggio)

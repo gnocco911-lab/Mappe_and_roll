@@ -9,7 +9,7 @@ export type ToolId =
   | 'text' | 'note' | 'arrow' | 'number'
   | 'place'
 
-export type DialogId = 'export' | 'newmap' | 'mapsettings' | 'importImages' | 'shortcuts' | 'about' | 'libraryEdit' | 'confirmClose' | 'recover' | 'generator' | 'paperToken' | null
+export type DialogId = 'export' | 'newmap' | 'mapsettings' | 'importImages' | 'shortcuts' | 'about' | 'libraryEdit' | 'confirmClose' | 'recover' | 'generator' | 'paperToken' | 'createPack' | null
 
 export interface PlacingRef {
   kind: 'builtin' | 'custom'

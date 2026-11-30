@@ -115,7 +115,7 @@ export async function exportVersion(
       const plan = planTiles(g.width, g.height, s)
       const pdf = await PDFDocument.create()
       pdf.setTitle(`${doc.name} — ${VERSION_LABEL[version]}`)
-      pdf.setCreator('Mappe di Battaglia D&D')
+      pdf.setCreator('Mappe and Roll')
       const meta = metaFor(doc, version, plan.sheets.length)
       const addPage = async (canvas: HTMLCanvasElement) => {
         const jpg = await pdf.embedJpg(await toBytes(canvas, 'image/jpeg', 0.9))

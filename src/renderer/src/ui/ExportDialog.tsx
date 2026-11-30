@@ -10,6 +10,7 @@ import { PDF_FILTER, PNG_FILTER, saveMany } from '../io/platform'
 import type { InkMode, ViewMode } from '../types'
 import { Modal } from './Modal'
 import { NumInput, Toggle } from './controls'
+import { SupportNote } from './Support'
 
 const KINDS: { id: ExportKind; title: string; text: string }[] = [
   { id: 'pdfTiled', title: 'PDF in scala reale su più fogli', text: 'Per le miniature: ogni casella misura 2,54 cm. Con segni di taglio, numerazione e schema di montaggio.' },
@@ -183,6 +184,7 @@ export function ExportDialog() {
         </div>
       )}
       {msg && <div className="info-box" data-testid="export-msg">{msg}</div>}
+      {msg?.startsWith('Esportazione completata') && <SupportNote />}
 
       {preview && (
         <div className="preview" data-testid="preview">

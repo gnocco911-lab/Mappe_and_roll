@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   readRecovery: () => ipcRenderer.invoke('recovery:read'),
   clearRecovery: () => ipcRenderer.invoke('recovery:clear'),
   setTitle: (title: string) => ipcRenderer.send('window:title', title),
+  openSupport: (url: string) => ipcRenderer.invoke('support:open', url),
   onMenu: (cb: (action: string) => void) => {
     const h = (_: unknown, action: string) => cb(action)
     ipcRenderer.on('menu:action', h)

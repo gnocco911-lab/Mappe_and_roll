@@ -14,6 +14,9 @@ import { ImportDialog } from './ui/ImportDialog'
 import { ExportDialog } from './ui/ExportDialog'
 import { GeneratorDialog } from './ui/GeneratorDialog'
 import { PaperTokenDialog } from './ui/PaperTokenDialog'
+import { CreatePackDialog, PackImportedDialog } from './ui/PackDialogs'
+import { SupportButton } from './ui/Support'
+import { importPackBytes } from './io/packs'
 import { Icon } from './ui/Icons'
 import { autosave, confirmDiscard, openProjectBytes, redo, runAction, undo } from './actions'
 import { useShortcuts } from './useShortcuts'
@@ -36,7 +39,7 @@ function TopBar() {
   )
   return (
     <div className="topbar">
-      <div className="brand">⚔ Mappe di Battaglia</div>
+      <div className="brand">⚔ Mappe and Roll</div>
       {btn('new', 'Nuova', 'file.new')}
       {btn('open', 'Apri', 'file.open')}
       {btn('save', 'Salva', 'file.save')}
@@ -50,6 +53,7 @@ function TopBar() {
       <button className="doc-title" onClick={() => runAction('file.settings')} title="Impostazioni della mappa (nome, dimensione, griglia)" data-testid="doc-title">
         {doc.name}{dirty ? ' •' : ''} <small>{doc.cols}×{doc.rows}</small>
       </button>
+      <SupportButton />
       <button className="top-btn" onClick={() => runAction('file.settings')} title="Impostazioni della mappa"><Icon name="settings" size={18} /></button>
       <button className="top-btn" onClick={() => runAction('help.shortcuts')} title="Scorciatoie da tastiera"><Icon name="help" size={18} /></button>
     </div>
@@ -114,7 +118,7 @@ export default function App() {
 
   // titolo della finestra
   useEffect(() => {
-    const title = `${doc.name}${dirty ? ' •' : ''} — Mappe di Battaglia D&D`
+    const title = `${doc.name}${dirty ? ' •' : ''} — Mappe and Roll`
     document.title = title
     api()?.setTitle(title)
   }, [doc.name, dirty, filePath])
@@ -131,9 +135,18 @@ export default function App() {
       e.preventDefault()
       depth = 0
       setDropping(false)
-      const files = await filesFromDrop(e.dataTransfer!)
-      if (!files.length) { useUI.getState().showToast('Nessuna immagine valida trovata (servono PNG, JPG, WebP o SVG)'); return }
-      // un file .dndmap trascinato viene aperto
+      // i file vanno letti subito, prima di qualsiasi attesa
+      const dropped = Array.from(e.dataTransfer!.files)
+      const packs = dropped.filter((f) => /\.dndlib$/i.test(f.name))
+      const map = dropped.find((f) => /\.dndmap$/i.test(f.name))
+      const imagesPromise = filesFromDrop(e.dataTransfer!)
+      for (const f of packs) await importPackBytes(new Uint8Array(await f.arrayBuffer()))
+      if (map && (await confirmDiscard())) openProjectBytes(new Uint8Array(await map.arrayBuffer()), null)
+      const files = await imagesPromise
+      if (!files.length) {
+        if (!packs.length && !map) useUI.getState().showToast('Nessun file valido trovato (immagini PNG, JPG, WebP, SVG, pacchetti .dndlib o mappe .dndmap)')
+        return
+      }
       await startImport(files)
     }
     const paste = async (e: ClipboardEvent) => {
@@ -184,7 +197,7 @@ export default function App() {
         </aside>
       </div>
       <StatusBar />
-      {dropping && <div className="drop-overlay"><div>Rilascia qui le immagini o la cartella<br /><small>PNG, JPG, WebP, SVG</small></div></div>}
+      {dropping && <div className="drop-overlay"><div>Rilascia qui immagini, cartelle o pacchetti<br /><small>PNG, JPG, WebP, SVG · pacchetti .dndlib · mappe .dndmap</small></div></div>}
       {dialog === 'newmap' && <NewMapDialog />}
       {dialog === 'mapsettings' && <MapSettingsDialog />}
       {dialog === 'shortcuts' && <ShortcutsDialog />}
@@ -192,6 +205,8 @@ export default function App() {
       {dialog === 'export' && <ExportDialog />}
       {dialog === 'generator' && <GeneratorDialog />}
       {dialog === 'paperToken' && <PaperTokenDialog />}
+      {dialog === 'createPack' && <CreatePackDialog />}
+      <PackImportedDialog />
       {(dialog === 'importImages' || dialog === 'libraryEdit') && <ImportDialog />}
       <ConfirmHost />
     </div>

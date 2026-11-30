@@ -25,6 +25,7 @@ interface ElectronApi {
   readRecovery(): Promise<Uint8Array | null>
   clearRecovery(): Promise<void>
   setTitle(title: string): void
+  openSupport(url: string): Promise<boolean>
   onMenu(cb: (action: string) => void): () => void
   onBeforeClose(cb: () => void): () => void
   closeNow(): void
@@ -122,7 +123,14 @@ export async function pickFolderImages(): Promise<PickedFile[]> {
 }
 
 export const IMAGE_FILTER: FileFilter = { name: 'Immagini', extensions: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'] }
-export const PROJECT_FILTER: FileFilter = { name: 'Mappa D&D (*.dndmap)', extensions: ['dndmap'] }
-export const LIBRARY_FILTER: FileFilter = { name: 'Libreria elementi (*.dndlib)', extensions: ['dndlib'] }
+export const PROJECT_FILTER: FileFilter = { name: 'Mappa (*.dndmap)', extensions: ['dndmap'] }
+export const LIBRARY_FILTER: FileFilter = { name: 'Pacchetto di elementi (*.dndlib)', extensions: ['dndlib'] }
 export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'] }
 export const PNG_FILTER: FileFilter = { name: 'Immagine PNG', extensions: ['png'] }
+
+/** Apre un link per le donazioni nel browser predefinito (solo siti di donazione conosciuti). */
+export async function openSupportLink(url: string): Promise<void> {
+  const a = api()
+  if (a) await a.openSupport(url)
+  else window.open(url, '_blank', 'noopener')
+}
